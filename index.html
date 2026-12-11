@@ -20,7 +20,7 @@ h1{font-size:20px;margin:0 0 4px}h2{font-size:16px;margin:0 0 10px}p.s{color:var
 .c{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:14px;min-width:0}
 .w{overflow-x:auto}table{border-collapse:collapse;width:100%}
 th,td{padding:4px 6px;text-align:left;border-bottom:1px solid var(--bd);white-space:nowrap;background:var(--sf)}th{font-weight:600;color:var(--mu);font-size:13px}
-td.r,th.r{text-align:right}
+td.r{text-align:right}th,th.r{text-align:center}
 .f1{position:sticky;left:0;z-index:2}.f2{position:sticky;right:0;z-index:2;box-shadow:-1px 0 var(--bd)}
 input,select,textarea{font:inherit;color:var(--tx);background:var(--in);border:1px solid var(--bd);border-radius:6px;padding:5px 7px;width:100%;min-width:60px}
 input.n{text-align:right}input[type=date]{min-width:130px}input:focus,select:focus,textarea:focus{outline:2px solid var(--ac)}
@@ -122,13 +122,14 @@ function paint(){if(!S)return;C=calc();document.querySelectorAll('[data-k]').for
 const tabs=[['datos','Datos'],['evento','Eventos'],['acampada','Acampadas'],['csc','Cuentas Scout'],['cst','Cuentas Scouter'],['fsc','Acampada Scout'],['fst','Acampada Scouter'],['fondo','Dinero en fondo']];
 const sel=(p,L,d,h)=>`<select data-s="${p}" data-h="${h}">${L.map((x,i)=>`<option value="${i}"${get(p)==i?' selected':''}>${esc(nm(L,i,d))}</option>`).join('')}</select>`;
 const dl=()=>{const o=L=>L.filter(x=>H(x.c)).map(x=>`<option value="${esc(x.c)}">${esc(x.n)}`).join('');return `<datalist id="dsc">${o(S.sc)}</datalist><datalist id="dst">${o(S.st)}</datalist><datalist id="dall">${o([...S.sc,...S.st])}</datalist>`};
+const AB=(a,l='+ Añadir fila')=>`<button class="q" data-add="${a}" style="margin-top:8px">${l}</button>`;
 const kv=(l,v)=>`<div class="kv"><span>${l}</span><b>${v}</b></div>`;
 
-const vDatos=()=>{const pe=k=>`<div class="w"><table><tr><th>Código</th><th>Nombre</th><th>Acumulado anterior (€)</th></tr>${S[k].map((_,i)=>`<tr><td class="cd">${I(k+'.'+i+'.c')}</td><td class="nm">${I(k+'.'+i+'.n')}</td><td>${I(k+'.'+i+'.a','n')}</td></tr>`).join('')}</table></div>`;
- const li=(k,t)=>`<div class="w"><table><tr><th>Nombre</th><th>Fecha</th></tr>${S[k].map((_,i)=>`<tr><td class="nm">${I(k+'.'+i+'.n','',t+' '+(i+1))}</td><td><input type="date" data-p="${k}.${i}.d" value="${esc(S[k][i].d)}"></td></tr>`).join('')}</table></div>`;
+const vDatos=()=>{const pe=k=>`<div class="w"><table><tr><th>Código</th><th>Nombre</th><th>Acumulado anterior (€)</th></tr>${S[k].map((_,i)=>`<tr><td class="cd">${I(k+'.'+i+'.c')}</td><td class="nm">${I(k+'.'+i+'.n')}</td><td>${I(k+'.'+i+'.a','n')}</td></tr>`).join('')}</table>${AB(k)}</div>`;
+ const li=(k,t)=>`<div class="w"><table><tr><th>Nombre</th><th>Fecha</th></tr>${S[k].map((_,i)=>`<tr><td class="nm">${I(k+'.'+i+'.n','',t+' '+(i+1))}</td><td><input type="date" data-p="${k}.${i}.d" value="${esc(S[k][i].d)}"></td></tr>`).join('')}</table>${AB(k,'+ Añadir '+t.toLowerCase())}</div>`;
  return `<h1>Datos</h1><p class="s">Personas, acampadas y eventos de esta ronda. Abre un apartado para rellenarlo.</p>${acc('sc','Scouts',pe('sc'),'dat')}${acc('st','Scouters',pe('st'),'dat')}${acc('ac','Acampadas',li('ac','Acampada'),'dat')}${acc('ev','Eventos',li('ev','Evento'),'dat')}`};
 const pct=(i,t,p,L,ks,n)=>`<div class="c"><h2>${t}</h2><table><tr>${L.map(x=>`<th>${x}</th>`).join('')}</tr><tr>${L.map((_,j)=>`<td>${I(`E.${i}.${p}.${j}`,'n',ks[j])}</td>`).join('')}</tr></table><div class="kv"><span class="mu">Suma (debe ser 100 %)</span><b>${K(`e${i}.s${n}`)}</b></div></div>`;
-const evT=(i,t,title,dlid,hasD)=>`<div class="c"><h2>${title}</h2><div class="w"><table><tr><th>Código</th><th>Nombre</th>${hasD?'<th class="r">Aportado €</th>':''}<th class="r">Días</th><th class="r">Recaudado</th></tr>${S.E[i][t].map((_,j)=>`<tr><td class="cd">${I(`E.${i}.${t}.${j}.c`,'','',dlid)}</td><td class="nm">${K(`e${i}.${t}n${j}`)}</td>${hasD?`<td>${I(`E.${i}.${t}.${j}.d`,'n')}</td>`:''}<td>${I(`E.${i}.${t}.${j}.e`,'n')}</td><td class="r">${K(`e${i}.${t}r${j}`)}</td></tr>`).join('')}</table></div></div>`;
+const evT=(i,t,title,dlid,hasD)=>`<div class="c"><h2>${title}</h2><div class="w"><table><tr><th>Código</th><th>Nombre</th>${hasD?'<th class="r">Aportado €</th>':''}<th class="r">Días</th><th class="r">Recaudado</th></tr>${S.E[i][t].map((_,j)=>`<tr><td class="cd">${I(`E.${i}.${t}.${j}.c`,'','',dlid)}</td><td class="nm">${K(`e${i}.${t}n${j}`)}</td>${hasD?`<td>${I(`E.${i}.${t}.${j}.d`,'n')}</td>`:''}<td>${I(`E.${i}.${t}.${j}.e`,'n')}</td><td class="r">${K(`e${i}.${t}r${j}`)}</td></tr>`).join('')}</table>${AB(`E.${i}.${t}`)}</div></div>`;
 const acc=(k,t,body,f='acc')=>`<div class="c" style="margin-top:14px;padding:0"><button class="ah" data-acc="${k}" data-af="${f}">${t}<span>${S.ui[f]==k?'▲':'▼'}</span></button>${S.ui[f]==k?`<div class="g2" style="padding:0 14px 14px">${body}</div>`:''}</div>`;
 const vEvento=()=>{const i=S.ui.e,d=S.ev[i].d;
  const mo=S.ui.pm?`<div class="mo"><div class="md"><div class="row"><h2 style="margin:0">Porcentajes de reparto · ${esc(nm(S.ev,i,'Evento'))}</h2><button class="p" data-pm="0">Listo</button></div><div class="g">${pct(i,'Mesa · productos Scout','pm',['Para scout','Para vendedores','Campamento'],['50','25','25'],1)}${pct(i,'Mesa · productos asociación Scout','pp',['Para vendedores','Campamento'],['50','50'],2)}${pct(i,'Barra','pb',['Para grupo scout','Para vendedores','Campamento'],['33,33','33,33','33,33'],3)}</div><p class="s" style="margin-top:12px">Déjalos vacíos para usar el reparto por defecto (en gris). Escribe el porcentaje sin el símbolo %.</p></div></div>`:'';
@@ -139,9 +140,9 @@ const vEvento=()=>{const i=S.ui.e,d=S.ev[i].d;
 
 const vAcampada=()=>{const i=S.ui.a,b=`A.${i}`,L=(t,p)=>`<div class="kv"><span>${t}</span><span style="width:120px">${I(`${b}.${p}`,'n','0')}</span></div>`;
  return `<div class="row"><h1 style="margin:0">Acampada</h1>${sel('ui.a',S.ac,'Acampada','Elige la acampada que quieres ver o rellenar.')}<span class="mu">${fd(S.ac[i].d)}</span></div>
- <div class="g"><div class="c"><h2>Reparto por días</h2><div class="w"><table><tr><th>Código</th><th>Nombre</th><th class="r">Días</th><th class="r">A pagar</th></tr>${S.A[i].p.map((_,j)=>`<tr><td class="cd">${I(`${b}.p.${j}.c`,'','','dall')}</td><td class="nm">${K(`a${i}.n${j}`)}</td><td>${I(`${b}.p.${j}.d`,'n')}</td><td class="r">${K(`a${i}.E${j}`)}</td></tr>`).join('')}</table></div></div>
+ <div class="g"><div class="c"><h2>Reparto por días</h2><div class="w"><table><tr><th>Código</th><th>Nombre</th><th class="r">Días</th><th class="r">A pagar</th></tr>${S.A[i].p.map((_,j)=>`<tr><td class="cd">${I(`${b}.p.${j}.c`,'','','dall')}</td><td class="nm">${K(`a${i}.n${j}`)}</td><td>${I(`${b}.p.${j}.d`,'n')}</td><td class="r">${K(`a${i}.E${j}`)}</td></tr>`).join('')}</table>${AB(`A.${i}.p`)}</div></div>
  <div><div class="c" style="margin-bottom:14px"><h2>Ajustes</h2>${L('Descuento de fondo Scout','fd')}${L('Cargo imprevistos a cada Scout','fs')}${L('Cargo imprevistos a cada Scouter','fr')}</div>
- <div class="c"><h2>Gastos</h2><table><tr><th>Concepto</th><th class="r">Importe €</th></tr>${S.A[i].conc.map((_,j)=>`<tr><td>${I(`${b}.conc.${j}.c`)}</td><td>${I(`${b}.conc.${j}.i`,'n')}</td></tr>`).join('')}<tr class="tot"><td>Gasto total</td><td class="r">${K(`a${i}.G`)}</td></tr></table></div></div></div>`};
+ <div class="c"><h2>Gastos</h2><table><tr><th>Concepto</th><th class="r">Importe €</th></tr>${S.A[i].conc.map((_,j)=>`<tr><td>${I(`${b}.conc.${j}.c`)}</td><td>${I(`${b}.conc.${j}.i`,'n')}</td></tr>`).join('')}<tr class="tot"><td>Gasto total</td><td class="r">${K(`a${i}.G`)}</td></tr></table>${AB(`A.${i}.conc`)}</div></div></div>`};
 
 const vCuentas=k=>{const t=k=='sc'?'Scout':'Scouter',ex=S.ev.map((_,j)=>j),vb='style="vertical-align:bottom"';
  return `<h1>Cuentas ${t}</h1><p class="s">Acumulado anterior más lo recaudado en cada evento (barra y mesa) y los extras. Nombre y total quedan fijos al desplazarte.</p><div class="c w" style="padding:0"><table><tr><th rowspan="2" class="f1" ${vb}>${t}</th><th rowspan="2" class="r" ${vb}>Acumulado anterior</th>${ex.map(j=>`<th colspan="3" class="eh bl">${esc(nm(S.ev,j,'Evento'))}</th>`).join('')}<th rowspan="2" class="r f2" ${vb}>Total</th></tr><tr>${ex.map(()=>'<th class="r bl" style="min-width:90px">Barra</th><th class="r" style="min-width:90px">Mesa</th><th class="r">Extra</th>').join('')}</tr>
@@ -182,11 +183,16 @@ document.addEventListener('focusin',e=>{const h=hintFor(e.target);if(!h){tip.sty
 document.addEventListener('focusout',()=>tip.style.display='none');
 document.addEventListener('input',e=>{const p=e.target.dataset.p;if(p&&S){set(p,e.target.value);save();paint()}});
 document.addEventListener('change',e=>{if(e.target.id=='fl'){const fi=e.target.files[0];e.target.value='';if(fi)fi.text().then(tx=>{try{const o=JSON.parse(tx);RT=Object.assign({cur:null,th:RT.th,aj:1,rs:[]},o);RT.rs.forEach(r=>r.d=norm(r.d));RT.cur=null;RT.aj=1;S=null;save();render();msg.textContent='Copia cargada.'}catch(x){msg.textContent='No se pudo leer el archivo.'}});return}const s=e.target.dataset.s;if(s){set(s,+e.target.value);save();render()}});
+const ADD={sc:()=>{S.sc.push({c:'',n:'',a:''});S.X.sc.push(R_(S.ev.length,()=>''));S.F.sc.forEach(a=>a.push({p:'',d:''}))},
+ st:()=>{S.st.push({c:'',n:'',a:''});S.X.st.push(R_(S.ev.length,()=>''));S.F.st.forEach(a=>a.push({p:'',d:''}))},
+ ev:()=>{S.ev.push({n:'',d:''});S.E.push(def().E[0]);['sc','st'].forEach(k=>S.X[k].forEach(r=>r.push('')))},
+ ac:()=>{S.ac.push({n:'',d:''});S.A.push(def().A[0]);['sc','st'].forEach(k=>S.F[k].push(R_(S[k].length,()=>({p:'',d:''}))));S.I.push('')}};
 const open=i=>{RT.cur=i;S=RT.rs[i].d;RT.aj=0;save();render();scrollTo(0,0)};
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const D=t.dataset;
  if(D.t){S.ui.tab=D.t;save();render();scrollTo(0,0)}
  else if(D.go){if(D.go=='a')RT.aj=RT.aj?0:1;else{RT.cur=null;S=null;RT.aj=0}save();render()}
  else if(D.th){RT.th=D.th;save();render()}
+ else if(D.add){if(ADD[D.add])ADD[D.add]();else{const r=get(D.add);r.push(Object.fromEntries(Object.keys(r[0]).map(k=>[k,''])))}save();render()}
  else if(D.nm!=null){NM=+D.nm;render()}
  else if(D.open)open(+D.open);
  else if(D.del!=null){if(t.dataset.ok){RT.rs.splice(+D.del,1);RT.cur=null;S=null;save();render()}else{t.dataset.ok=1;t.textContent='Pulsa de nuevo para confirmar'}}
