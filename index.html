@@ -57,7 +57,7 @@ textarea{min-height:160px;font:12px/1.4 ui-monospace,Menlo,monospace}
 const KEY='ctrl_eventos_v2',R_=(n,f)=>Array.from({length:n},f);
 const def=()=>({sc:R_(20,()=>({c:'',n:'',a:''})),st:R_(20,()=>({c:'',n:'',a:''})),ac:R_(12,()=>({n:'',d:''})),ev:R_(10,()=>({n:'',d:''})),
 E:R_(10,()=>({barra:'',assoc:'',pm:['','',''],pp:['',''],pb:['','',''],sc:R_(20,()=>({c:'',d:'',e:''})),ms:R_(21,()=>({c:'',d:'',e:''})),bs:R_(20,()=>({c:'',e:''})),st:R_(21,()=>({c:'',e:''}))})),
-A:R_(12,()=>({conc:R_(28,()=>({c:'',i:''})),fd:'',fs:'',fr:'',p:R_(40,()=>({c:'',d:''}))})),
+A:R_(12,()=>({conc:R_(28,()=>({c:'',i:''})),fd:'',fs:'',fr:'',p:R_(40,()=>({c:'',d:'',u:''}))})),
 X:{sc:R_(20,()=>R_(10,()=>'')),st:R_(20,()=>R_(10,()=>''))},
 F:{sc:R_(12,()=>R_(20,()=>({p:'',d:''}))),st:R_(12,()=>R_(20,()=>({p:'',d:''})))},
 I:R_(12,()=>''),ui:{tab:'datos',e:0,a:0,acc:'',pm:0}});
@@ -65,7 +65,10 @@ const norm=d=>{d=Object.assign(def(),d);const z=def();d.E.forEach((e,i)=>{e.ms=e
 let RT={cur:null,th:'',aj:0,rs:[]},S=null,C={};
 try{const s=localStorage.getItem(KEY);if(s)RT=Object.assign(RT,JSON.parse(s));else{const o=localStorage.getItem('ctrl_eventos_v1');if(o)RT.rs.push({n:'Ronda anterior',y1:'',y2:'',d:JSON.parse(o)})}}catch(x){}
 RT.rs.forEach(r=>r.d=norm(r.d));if(RT.cur!=null&&!RT.rs[RT.cur])RT.cur=null;if(RT.cur!=null)S=RT.rs[RT.cur].d;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(RT))}catch(x){}};
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(RT))}catch(x){}};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,10),HASH={},sig=d=>JSON.stringify(d,(k,v)=>k=='ui'?undefined:v);
+const fixIds=()=>RT.rs.forEach(r=>{r.id=r.id||uid();HASH[r.id]=sig(r.d)});fixIds();
+const save=()=>{const r=RT.cur!=null&&RT.rs[RT.cur];if(r){const h=sig(r.d);if(HASH[r.id]!==h){r.u=Date.now();HASH[r.id]=h;window.CLOUD&&CLOUD.push()}}persist()};
 const T=v=>String(v??'').trim().toLowerCase(),H=v=>String(v??'').trim()!=='',N=v=>{v=parseFloat(String(v??'').replace(',','.'));return isNaN(v)?0:v};
 const f=n=>n.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' €',sum=a=>a.reduce((s,x)=>s+x,0);
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
@@ -83,7 +86,7 @@ const HINTS=[[/^(sc|st)\.\d+\.c$/,'Código único de la persona. Se usa para enc
 [/^E\.\d+\.p[mpb]\./,'Porcentaje sin el símbolo %. Vacío = valor por defecto (en gris).'],
 [/^E\.\d+\.\w+\.\d+\.c$/,'Elige o escribe el código de la persona. El nombre aparece solo.'],[/^E\.\d+\.\w+\.\d+\.d$/,'Dinero vendido por esta persona en la mesa (€).'],[/^E\.\d+\.\w+\.\d+\.e$/,'Días que ha trabajado esta persona en este reparto.'],
 [/^A\.\d+\.conc\.\d+\.c$/,'Concepto del gasto (comida, transporte…).'],[/^A\.\d+\.conc\.\d+\.i$/,'Importe del gasto (€).'],[/^A\.\d+\.fd$/,'Cantidad que se descuenta del fondo común en esta acampada (€).'],
-[/^A\.\d+\.fs$/,'Cargo extra por imprevistos a cada scout (€).'],[/^A\.\d+\.fr$/,'Cargo extra por imprevistos a cada scouter (€).'],[/^A\.\d+\.p\.\d+\.c$/,'Código de quien va a la acampada.'],[/^A\.\d+\.p\.\d+\.d$/,'Días que asiste a la acampada.'],
+[/^A\.\d+\.fs$/,'Cargo extra por imprevistos a cada scout (€).'],[/^A\.\d+\.fr$/,'Cargo extra por imprevistos a cada scouter (€).'],[/^A\.\d+\.p\.\d+\.c$/,'Código de quien va a la acampada.'],[/^A\.\d+\.p\.\d+\.u$/,'Imprevisto individual. Vacío = se aplica el cargo general (en gris). Escribe un importe para cambiarlo solo a esta persona, o 0 para quitárselo.'],[/^A\.\d+\.p\.\d+\.d$/,'Días que asiste a la acampada.'],
 [/^X\./,'Extra: dinero añadido o restado a mano a esta persona en este evento (€).'],[/^F\.\w+\.\d+\.\d+\.p$/,'Precio de la acampada para esta persona (€).'],[/^F\.\w+\.\d+\.\d+\.d$/,'Dinero que se descuenta de su fondo personal (€).'],[/^I\./,'Imprevistos que no se gastaron y vuelven al fondo (€).']];
 const hintFor=el=>el.dataset.h||(el.dataset.p&&(HINTS.find(h=>h[0].test(el.dataset.p))||[])[1])||'';
 
@@ -109,7 +112,7 @@ function calc(){
  S.A.forEach((a,i)=>{
   const G=sum(a.conc.map(x=>N(x.i))),D=sum(a.p.map(x=>N(x.d)));C[`a${i}.G`]=f(G);
   a.p.forEach((r,j)=>{const s=by(S.sc,r.c),t=by(S.st,r.c);C[`a${i}.n${j}`]=s?s.n:t?t.n:'';
-   const v=(D?(G-N(a.fd))/D*N(r.d):0)+(s?N(a.fs):0)+(t?N(a.fr):0);C[`a${i}.R${j}`]=v;C[`a${i}.E${j}`]=!H(r.d)?'':f(v)});
+   const dfl=s?N(a.fs):t?N(a.fr):0;C[`a${i}.u${j}`]=String(dfl).replace('.',',');const v=(D?(G-N(a.fd))/D*N(r.d):0)+(H(r.u)?N(r.u):dfl);C[`a${i}.R${j}`]=v;C[`a${i}.E${j}`]=!H(r.d)?'':f(v)});
   C[`a${i}.dchk`]=Math.abs(C[`fsc.${i}.s`]-N(a.fd))<.005?'':'La suma descontada en Acampada Scout ('+f(C[`fsc.${i}.s`])+') es distinta del descuento de fondo indicado ('+f(N(a.fd))+')';
  });
  ['sc','st'].forEach(k=>S.F[k].forEach((a,j)=>S[k].forEach((p,i)=>{const ix=H(p.c)?S.A[j].p.findIndex(r=>T(r.c)===T(p.c)&&H(r.d)):-1,v=ix<0?null:C[`a${j}.R${ix}`];C[`f${k}.${j}.${i}p`]=v==null?'':f(v);C[`f${k}.${j}.${i}`]=f(v==null?0:v-N(a[i].d))})));
@@ -117,7 +120,7 @@ function calc(){
  ev.forEach((e,i)=>{C[`fd.e${i}`]=f(e.D6+e.J6);C[`fd.m${i}`]=f(e.D6);C[`fd.b${i}`]=f(e.J6)});
  Object.assign(C,{'fd.ing':f(ing),'fd.gas':f(gas),'fd.imp':f(imp),'fd.tot':f(ing-gas+imp)});return C;
 }
-function paint(){if(!S)return;C=calc();document.querySelectorAll('[data-k]').forEach(e=>{const v=C[e.dataset.k];e.textContent=v==null?'':v;e.classList.toggle('neg',typeof v=='string'&&(v[0]=='-'||v.startsWith('ERROR')||v.startsWith('La suma')))})}
+function paint(){if(!S)return;C=calc();document.querySelectorAll('[data-pk]').forEach(e=>e.placeholder=C[e.dataset.pk]||'0');document.querySelectorAll('[data-k]').forEach(e=>{const v=C[e.dataset.k];e.textContent=v==null?'':v;e.classList.toggle('neg',typeof v=='string'&&(v[0]=='-'||v.startsWith('ERROR')||v.startsWith('La suma')))})}
 
 const tabs=[['datos','Datos'],['evento','Eventos'],['acampada','Acampadas'],['csc','Cuentas Scout'],['cst','Cuentas Scouter'],['fsc','Acampada Scout'],['fst','Acampada Scouter'],['fondo','Dinero en fondo']];
 const sel=(p,L,d,h)=>`<select data-s="${p}" data-h="${h}">${L.map((x,i)=>`<option value="${i}"${get(p)==i?' selected':''}>${esc(nm(L,i,d))}</option>`).join('')}</select>`;
@@ -140,7 +143,7 @@ const vEvento=()=>{const i=S.ui.e,d=S.ev[i].d;
 
 const vAcampada=()=>{const i=S.ui.a,b=`A.${i}`,L=(t,p)=>`<div class="kv"><span>${t}</span><span style="width:120px">${I(`${b}.${p}`,'n','0')}</span></div>`;
  return `<div class="row"><h1 style="margin:0">Acampada</h1>${sel('ui.a',S.ac,'Acampada','Elige la acampada que quieres ver o rellenar.')}<span class="mu">${fd(S.ac[i].d)}</span></div>
- <div class="g"><div class="c"><h2>Reparto por días</h2><div class="w"><table><tr><th>Código</th><th>Nombre</th><th class="r">Días</th><th class="r">A pagar</th></tr>${S.A[i].p.map((_,j)=>`<tr><td class="cd">${I(`${b}.p.${j}.c`,'','','dall')}</td><td class="nm">${K(`a${i}.n${j}`)}</td><td>${I(`${b}.p.${j}.d`,'n')}</td><td class="r">${K(`a${i}.E${j}`)}</td></tr>`).join('')}</table>${AB(`A.${i}.p`)}</div></div>
+ <div class="g"><div class="c"><h2>Reparto por días</h2><div class="w"><table><tr><th>Código</th><th>Nombre</th><th class="r">Días</th><th class="r">Imprevisto</th><th class="r">A pagar</th></tr>${S.A[i].p.map((_,j)=>`<tr><td class="cd">${I(`${b}.p.${j}.c`,'','','dall')}</td><td class="nm">${K(`a${i}.n${j}`)}</td><td>${I(`${b}.p.${j}.d`,'n')}</td><td><input class="n" data-p="${b}.p.${j}.u" data-pk="a${i}.u${j}" value="${esc(S.A[i].p[j].u)}"></td><td class="r">${K(`a${i}.E${j}`)}</td></tr>`).join('')}</table>${AB(`A.${i}.p`)}</div></div>
  <div><div class="c" style="margin-bottom:14px"><h2>Ajustes</h2>${L('Descuento de fondo Scout','fd')}${L('Cargo imprevistos a cada Scout','fs')}${L('Cargo imprevistos a cada Scouter','fr')}</div>
  <div class="c"><h2>Gastos</h2><table><tr><th>Concepto</th><th class="r">Importe €</th></tr>${S.A[i].conc.map((_,j)=>`<tr><td>${I(`${b}.conc.${j}.c`)}</td><td>${I(`${b}.conc.${j}.i`,'n')}</td></tr>`).join('')}<tr class="tot"><td>Gasto total</td><td class="r">${K(`a${i}.G`)}</td></tr></table>${AB(`A.${i}.conc`)}</div></div></div>`};
 
@@ -173,7 +176,7 @@ const vAj=()=>`<h1>Ajustes</h1><div class="g"><div class="c"><h2>Tema</h2><div c
 function render(){
  const th=RT.th||(matchMedia('(prefers-color-scheme:dark)').matches?'oscuro':'claro');document.documentElement.dataset.theme=th;document.documentElement.classList.toggle('col',['fiesta','neon','atardecer'].includes(th));
  const r=RT.cur!=null?RT.rs[RT.cur]:null;
- document.getElementById('top').innerHTML=`<b>Cuentas Grupo Scout</b>${r?`<span class="mu">${esc(rt(r))}</span>`:''}<span class="sp"></span>${r?'<button class="q" data-go="r">Rondas</button>':''}${RT.aj?'<button class="p" data-go="a">✕ Cerrar ajustes</button>':'<button class="q" data-go="a">⚙ Ajustes</button>'}`;
+ document.getElementById('top').innerHTML=`<b>Cuentas Grupo Scout</b>${r?`<span class="mu">${esc(rt(r))}</span>`:''}<span class="sp"></span>${window.CLOUD?CLOUD.ui():''}${r?'<button class="q" data-go="r">Rondas</button>':''}${RT.aj?'<button class="p" data-go="a">✕ Cerrar ajustes</button>':'<button class="q" data-go="a">⚙ Ajustes</button>'}`;
  document.getElementById('nav').innerHTML=r&&!RT.aj?tabs.map(([k,l])=>`<button data-t="${k}" class="${k==S.ui.tab?'on':''}">${l}</button>`).join(''):'';
  let v;if(RT.aj)v=vAj();else if(!r)v=vRondas();else{v=dl()+({datos:vDatos,evento:vEvento,acampada:vAcampada,csc:()=>vCuentas('sc'),cst:()=>vCuentas('st'),fsc:()=>vFondoP('sc'),fst:()=>vFondoP('st'),fondo:vFondo})[S.ui.tab]()}
  document.getElementById('app').innerHTML=v;paint();
@@ -182,7 +185,7 @@ const tip=document.getElementById('tip');
 document.addEventListener('focusin',e=>{const h=hintFor(e.target);if(!h){tip.style.display='none';return}tip.textContent=h;tip.style.display='block';const r=e.target.getBoundingClientRect(),w=tip.offsetHeight;tip.style.left=Math.max(8,Math.min(r.left,innerWidth-270))+'px';tip.style.top=(r.top>w+50?r.top-w-8:r.bottom+8)+'px'});
 document.addEventListener('focusout',()=>tip.style.display='none');
 document.addEventListener('input',e=>{const p=e.target.dataset.p;if(p&&S){set(p,e.target.value);save();paint()}});
-document.addEventListener('change',e=>{if(e.target.id=='fl'){const fi=e.target.files[0];e.target.value='';if(fi)fi.text().then(tx=>{try{const o=JSON.parse(tx);RT=Object.assign({cur:null,th:RT.th,aj:1,rs:[]},o);RT.rs.forEach(r=>r.d=norm(r.d));RT.cur=null;RT.aj=1;S=null;save();render();msg.textContent='Copia cargada.'}catch(x){msg.textContent='No se pudo leer el archivo.'}});return}const s=e.target.dataset.s;if(s){set(s,+e.target.value);save();render()}});
+document.addEventListener('change',e=>{if(e.target.id=='fl'){const fi=e.target.files[0];e.target.value='';if(fi)fi.text().then(tx=>{try{const o=JSON.parse(tx);RT=Object.assign({cur:null,th:RT.th,aj:1,rs:[],owner:RT.owner,gone:RT.gone},o);RT.rs.forEach(r=>r.d=norm(r.d));fixIds();RT.cur=null;RT.aj=1;S=null;persist();window.CLOUD&&CLOUD.push(1);render();msg.textContent='Copia cargada.'}catch(x){msg.textContent='No se pudo leer el archivo.'}});return}const s=e.target.dataset.s;if(s){set(s,+e.target.value);save();render()}});
 const ADD={sc:()=>{S.sc.push({c:'',n:'',a:''});S.X.sc.push(R_(S.ev.length,()=>''));S.F.sc.forEach(a=>a.push({p:'',d:''}))},
  st:()=>{S.st.push({c:'',n:'',a:''});S.X.st.push(R_(S.ev.length,()=>''));S.F.st.forEach(a=>a.push({p:'',d:''}))},
  ev:()=>{S.ev.push({n:'',d:''});S.E.push(def().E[0]);['sc','st'].forEach(k=>S.X[k].forEach(r=>r.push('')))},
@@ -193,10 +196,11 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  else if(D.go){if(D.go=='a')RT.aj=RT.aj?0:1;else{RT.cur=null;S=null;RT.aj=0}save();render()}
  else if(D.th){RT.th=D.th;save();render()}
  else if(D.add){if(ADD[D.add])ADD[D.add]();else{const r=get(D.add);r.push(Object.fromEntries(Object.keys(r[0]).map(k=>[k,''])))}save();render()}
+ else if(D.cl){CLOUD[D.cl]()}
  else if(D.nm!=null){NM=+D.nm;render()}
  else if(D.open)open(+D.open);
- else if(D.del!=null){if(t.dataset.ok){RT.rs.splice(+D.del,1);RT.cur=null;S=null;save();render()}else{t.dataset.ok=1;t.textContent='Pulsa de nuevo para confirmar'}}
- else if(t.id=='mk'){NM=0;RT.rs.push({n:rn.value.trim(),y1:ry1.value.trim(),y2:ry2.value.trim(),d:def()});open(RT.rs.length-1)}
+ else if(D.del!=null){if(t.dataset.ok){window.CLOUD&&CLOUD.del(RT.rs[+D.del].id);RT.rs.splice(+D.del,1);RT.cur=null;S=null;save();render()}else{t.dataset.ok=1;t.textContent='Pulsa de nuevo para confirmar'}}
+ else if(t.id=='mk'){NM=0;RT.rs.push({id:uid(),n:rn.value.trim(),y1:ry1.value.trim(),y2:ry2.value.trim(),d:def()});open(RT.rs.length-1)}
  else if(D.acc!=null){const F=D.af||'acc';S.ui[F]=S.ui[F]==D.acc?'':D.acc;save();render()}
  else if(D.pm!=null){S.ui.pm=+D.pm;render()}
  else if(D.fill){const k=D.fill,j=S.ui.a;S[k].forEach((p,i)=>{const ix=H(p.c)?S.A[j].p.findIndex(r=>T(r.c)===T(p.c)&&H(r.d)):-1;if(ix>=0)S.F[k][j][i].p=String(Math.round(C[`a${j}.R${ix}`]*100)/100).replace('.',',')});save();render()}
@@ -204,4 +208,53 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  else if(t.id=='ld')fl.click();
 });
 render();
-</script></body></html>
+</script><script type="module">
+/* ====== PEGA AQUÍ el ID de cliente de OAuth de Google (termina en .apps.googleusercontent.com) ====== */
+const CLIENT_ID="790314741604-3k8464khbt2cfnrse00le435lcmu4i5d.apps.googleusercontent.com";
+if(!CLIENT_ID.startsWith("PEGA")){
+await new Promise(r=>{const e=document.createElement('script');e.src='https://accounts.google.com/gsi/client';e.onload=r;e.onerror=r;document.head.appendChild(e)});
+const FN='cuentas_grupo_scout.json',D3='https://www.googleapis.com/drive/v3/',UP='https://www.googleapis.com/upload/drive/v3/',FLAG='cgs_drive_sesion';
+RT.gone=RT.gone||{};
+let tok=null,exp=0,email='',st='',busy=0,tm=null,tc=null;
+const say=t=>{st=t;const e=document.getElementById('cst');if(e)e.textContent=t};
+const on=()=>tok&&Date.now()<exp;
+const api=async(path,o={},base=D3)=>{const r=await fetch(base+path,{...o,headers:{Authorization:'Bearer '+tok,...(o.headers||{})}});if(r.status==401){tok=null;exp=0;throw new Error('401')}if(!r.ok)throw new Error(r.status);return r};
+const findFile=async()=>{const j=await(await api("files?spaces=appDataFolder&fields=files(id)&q="+encodeURIComponent("name='"+FN+"'"))).json();return j.files&&j.files[0]?j.files[0].id:null};
+const sched=()=>{clearTimeout(tm);tm=setTimeout(sync,2000)};
+const sync=async()=>{if(busy)return;if(!on()){say(email?'Sesión caducada: pulsa Reconectar':'');render();return}busy=1;say('Sincronizando…');
+ try{const fid=await findFile();let remote={rs:[]};if(fid)remote=await(await api('files/'+fid+'?alt=media')).json();
+  const rmap={};(remote.rs||[]).forEach(x=>rmap[x.id]=x);const cid=RT.cur!=null&&RT.rs[RT.cur]?RT.rs[RT.cur].id:null;let ch=false;
+  (remote.rs||[]).forEach(x=>{const i=RT.rs.findIndex(r=>r.id==x.id);
+   if(x.del){if(i>=0&&(x.u||0)>=(RT.rs[i].u||0)){RT.rs.splice(i,1);ch=true}return}
+   if(i<0){if(RT.gone[x.id]&&RT.gone[x.id]>=(x.u||0))return;const d=norm(x.d);RT.rs.push({id:x.id,n:x.n,y1:x.y1,y2:x.y2,u:x.u,d});HASH[x.id]=sig(d);ch=true}
+   else if((x.u||0)>(RT.rs[i].u||0)){const r=RT.rs[i],ui=r.d.ui;Object.assign(r,{n:x.n,y1:x.y1,y2:x.y2,u:x.u});r.d=norm(x.d);r.d.ui=ui;HASH[x.id]=sig(r.d);ch=true}});
+  const out={};(remote.rs||[]).forEach(x=>out[x.id]=x);let up=!fid;
+  RT.rs.forEach(r=>{const x=rmap[r.id];if(!x||(r.u||0)>=(x.u||0)){if(!x||(r.u||0)>(x.u||0)||x.del)up=true;out[r.id]={id:r.id,n:r.n||'',y1:r.y1||'',y2:r.y2||'',u:r.u||0,d:r.d}}});
+  Object.keys(RT.gone).forEach(id=>{const x=rmap[id];if(!x||!x.del){up=true;out[id]={id,del:true,u:RT.gone[id]}}});
+  if(ch){RT.cur=cid?RT.rs.findIndex(r=>r.id==cid):null;if(RT.cur<0)RT.cur=null;S=RT.cur!=null?RT.rs[RT.cur].d:null;persist();
+   const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))paint();else render()}
+  if(up){const data=JSON.stringify({v:1,rs:Object.values(out)});
+   if(fid)await api('files/'+fid+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body:data},UP);
+   else{const b='gs'+uid();await api('files?uploadType=multipart',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body:`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({name:FN,parents:['appDataFolder']})}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${data}\r\n--${b}--`},UP)}}
+  say('✓ Sincronizado con tu Drive')}
+ catch(e){say(String(e.message)=='401'?'Sesión caducada: pulsa Reconectar':'Sin conexión: se sincronizará al volver');if(String(e.message)=='401')render()}
+ busy=0};
+const got=async resp=>{if(resp.error){tok=null;exp=0;say('Pulsa «Reconectar» o «Entrar con Google»');render();return}
+ tok=resp.access_token;exp=Date.now()+(resp.expires_in-120)*1000;
+ try{const u=await(await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+tok}})).json();email=u.email||''}catch(e){}
+ if(RT.owner&&RT.owner!=email){RT.rs=[];RT.cur=null;S=null;RT.gone={}}RT.owner=email;persist();
+ try{localStorage.setItem(FLAG,email)}catch(e){}render();sync()};
+tc=google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:'https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/userinfo.email',callback:got,error_callback:()=>{say('Pulsa «Reconectar» o «Entrar con Google»');render()}});
+try{email=localStorage.getItem(FLAG)||''}catch(e){}
+if(email)tc.requestAccessToken({prompt:'',hint:email});
+setInterval(()=>{if(on())sync()},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&on())sync()});
+window.CLOUD={
+ ui:()=>on()?`<span class="mu" id="cst">${esc(st)}</span><span class="mu">${esc(email)}</span><button class="q" data-cl="out">Salir</button>`:email?`<span class="mu" id="cst">${esc(st)}</span><button class="p" data-cl="in">Reconectar</button><button class="q" data-cl="out">Salir</button>`:`<span class="mu" id="cst">${esc(st)}</span><button class="p" data-cl="in">Entrar con Google</button>`,
+ in:()=>tc.requestAccessToken(email?{prompt:'',hint:email}:{prompt:'select_account'}),
+ out:async()=>{if(on()){try{await sync()}catch(e){}google.accounts.oauth2.revoke(tok,()=>{})}tok=null;exp=0;email='';try{localStorage.removeItem(FLAG)}catch(e){}RT.rs=[];RT.cur=null;S=null;RT.gone={};RT.owner='';persist();say('');render()},
+ push:all=>{if(!email)return;if(all)RT.rs.forEach(r=>r.u=Date.now());sched()},
+ del:id=>{if(email){RT.gone[id]=Date.now();persist();sched()}}};
+}
+</script>
+</body></html>
