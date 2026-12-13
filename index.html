@@ -50,6 +50,10 @@ button.q{background:none;color:var(--ac);border:1px solid var(--ac);border-radiu
 .col .big{color:var(--c3)}.col .bl{border-left-color:var(--c2)}
 .g2{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}.g2>.w:only-child{grid-column:1/-1}@media(max-width:800px){.g2{grid-template-columns:minmax(0,1fr)}}
 .cd input{width:90px;min-width:0}.nm{min-width:200px}.eh{text-align:center!important;background:var(--ac2);color:var(--ac)}.bl{border-left:2px solid var(--bd)}
+.ci{display:inline-flex;align-items:center;background:none;border:0;padding:4px;border-radius:8px;cursor:pointer;position:relative;color:var(--mu)}
+.ci.off{color:var(--mu)}.ci.sync{color:#3b82f6;animation:pl 1s ease-in-out infinite}.ci.ok{color:#22a55b}.ci.warn{color:#f59e0b}.ci.err{color:#e5484d}
+@keyframes pl{50%{opacity:.35}}
+button.ci[data-t]:hover::after,button.ci[data-t]:focus::after{content:attr(data-t);position:absolute;top:calc(100% + 6px);right:0;z-index:30;width:max-content;max-width:280px;white-space:pre-line;text-align:left;background:var(--tx);color:var(--bg);padding:8px 10px;border-radius:8px;font-size:13px;line-height:1.4;font-weight:400;box-shadow:0 4px 14px #0004}
 textarea{min-height:160px;font:12px/1.4 ui-monospace,Menlo,monospace}
 </style></head><body>
 <header><div id="top"></div><nav id="nav"></nav></header><main id="app"></main><div id="tip"></div>
@@ -169,7 +173,7 @@ const vRondas=()=>`<div class="row"><div style="flex:1"><h1>Rondas solares</h1><
  <div class="g">${RT.rs.map((r,i)=>`<div class="c"><h2>${esc(rt(r))}</h2><div class="row" style="margin:0"><button class="p" data-open="${i}">Abrir</button><button class="q" data-del="${i}">Eliminar</button></div></div>`).join('')}</div>
  ${NM?`<div class="mo"><div class="md" style="max-width:440px"><h2>Nueva ronda solar</h2><div class="kv"><span>Años</span><span style="display:flex;gap:6px;width:200px"><input id="ry1" class="n" placeholder="2025" data-h="Año en que empieza la ronda solar."><input id="ry2" class="n" placeholder="2026" data-h="Año en que termina la ronda solar."></span></div>
  <div class="kv"><span>Nombre</span><span style="width:200px"><input id="rn" placeholder="Nombre de la ronda" data-h="Nombre de la ronda solar (opcional)."></span></div><div class="row" style="margin:14px 0 0"><button class="p" id="mk">Crear ronda</button><button class="q" data-nm="0">Cancelar</button></div></div></div>`:''}`;
-const vAj=()=>`<h1>Ajustes</h1><div class="g"><div class="c"><h2>Tema</h2><div class="row" style="margin:0">${['claro','oscuro','loto','intermedio','fiesta','neon','atardecer'].map(t=>`<button class="${document.documentElement.dataset.theme==t?'p':'q'}" data-th="${t}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div></div>
+const vAj=()=>`<h1>Ajustes</h1><div class="g">${window.CLOUD?CLOUD.panel():''}<div class="c"><h2>Tema</h2><div class="row" style="margin:0">${['claro','oscuro','loto','intermedio','fiesta','neon','atardecer'].map(t=>`<button class="${document.documentElement.dataset.theme==t?'p':'q'}" data-th="${t}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div></div>
  <div class="c" style="grid-column:1/-1"><h2>Copia de seguridad</h2><p class="s">Tus datos (todas las rondas) se guardan solos en este navegador. Descarga un archivo para guardarlos o pasarlos a otro dispositivo, y cárgalo para recuperarlos.</p>
  <div class="row"><button class="p" id="dl">Descargar copia</button><button class="q" id="ld">Cargar copia</button><input type="file" id="fl" accept=".json,application/json" hidden><span id="msg" class="mu"></span></div></div></div>`;
 
@@ -213,15 +217,25 @@ render();
 const CLIENT_ID="790314741604-3k8464khbt2cfnrse00le435lcmu4i5d.apps.googleusercontent.com";
 if(!CLIENT_ID.startsWith("PEGA")){
 await new Promise(r=>{const e=document.createElement('script');e.src='https://accounts.google.com/gsi/client';e.onload=r;e.onerror=r;document.head.appendChild(e)});
-const FN='cuentas_grupo_scout.json',D3='https://www.googleapis.com/drive/v3/',UP='https://www.googleapis.com/upload/drive/v3/',FLAG='cgs_drive_sesion';
+const FN='cuentas_grupo_scout.json',D3='https://www.googleapis.com/drive/v3/',UP='https://www.googleapis.com/upload/drive/v3/',FLAG='cgs_drive_sesion',LASTK='cgs_ultima_sync';
 RT.gone=RT.gone||{};
-let tok=null,exp=0,email='',st='',busy=0,tm=null,tc=null;
-const say=t=>{st=t;const e=document.getElementById('cst');if(e)e.textContent=t};
+let tok=null,exp=0,email='',busy=0,tm=null,tc=null,pend=false,last=0,stk='off',stm='No has iniciado sesión';
+try{last=+localStorage.getItem(LASTK)||0;email=localStorage.getItem(FLAG)||''}catch(e){}
+if(email){stk='warn';stm='Reconectando con Google…'}
 const on=()=>tok&&Date.now()<exp;
+const hora=t=>t?new Date(t).toLocaleString('es-ES',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}):'Todavía no';
+const NAMES={off:'Sin sincronizar',sync:'Sincronizando',ok:'Sincronizado',warn:'Atención',err:'Error'};
+const ICON='<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/></svg>';
+const tipText=()=>`Sincronización con Google Drive\nEstado: ${stm}\nCuenta: ${email||'sin iniciar sesión'}\nÚltima sincronización: ${hora(last)}\nCambios pendientes: ${pend?'sí':'no'}`;
+const inner=()=>`<h2>Sincronización con Google Drive</h2><div class="row" style="margin-bottom:8px"><span class="ci ${stk}">${ICON}</span><b>${esc(NAMES[stk])}</b><span class="mu">${esc(stm)}</span></div>${kv('Cuenta',esc(email||'—'))}${kv('Última sincronización',hora(last))}${kv('Cambios pendientes',pend?'Sí':'No')}
+<div class="row" style="margin:12px 0 0">${email?`${on()?'<button class="p" data-cl="sync">Sincronizar ahora</button>':'<button class="p" data-cl="in">Reconectar</button>'}<button class="q" data-cl="out">Salir</button>`:'<button class="p" data-cl="in">Entrar con Google</button>'}</div>
+<p class="s" style="margin:12px 0 0">Icono de la barra superior: gris = sin sesión, azul = sincronizando, verde = todo sincronizado, naranja = sin conexión o sesión caducada, rojo = error.</p>`;
+const refresh=()=>{const b=document.getElementById('cico');if(b){b.className='ci '+stk;b.dataset.t=tipText()}const p=document.getElementById('cpan');if(p)p.innerHTML=inner()};
+const setSt=(k,m)=>{stk=k;stm=m;refresh()};
 const api=async(path,o={},base=D3)=>{const r=await fetch(base+path,{...o,headers:{Authorization:'Bearer '+tok,...(o.headers||{})}});if(r.status==401){tok=null;exp=0;throw new Error('401')}if(!r.ok)throw new Error(r.status);return r};
 const findFile=async()=>{const j=await(await api("files?spaces=appDataFolder&fields=files(id)&q="+encodeURIComponent("name='"+FN+"'"))).json();return j.files&&j.files[0]?j.files[0].id:null};
 const sched=()=>{clearTimeout(tm);tm=setTimeout(sync,2000)};
-const sync=async()=>{if(busy)return;if(!on()){say(email?'Sesión caducada: pulsa Reconectar':'');render();return}busy=1;say('Sincronizando…');
+const sync=async()=>{if(busy)return;if(!on()){setSt('warn','Sesión caducada: reconecta desde Ajustes');return}busy=1;setSt('sync','Sincronizando…');
  try{const fid=await findFile();let remote={rs:[]};if(fid)remote=await(await api('files/'+fid+'?alt=media')).json();
   const rmap={};(remote.rs||[]).forEach(x=>rmap[x.id]=x);const cid=RT.cur!=null&&RT.rs[RT.cur]?RT.rs[RT.cur].id:null;let ch=false;
   (remote.rs||[]).forEach(x=>{const i=RT.rs.findIndex(r=>r.id==x.id);
@@ -236,25 +250,31 @@ const sync=async()=>{if(busy)return;if(!on()){say(email?'Sesión caducada: pulsa
   if(up){const data=JSON.stringify({v:1,rs:Object.values(out)});
    if(fid)await api('files/'+fid+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body:data},UP);
    else{const b='gs'+uid();await api('files?uploadType=multipart',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body:`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({name:FN,parents:['appDataFolder']})}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${data}\r\n--${b}--`},UP)}}
-  say('✓ Sincronizado con tu Drive')}
- catch(e){say(String(e.message)=='401'?'Sesión caducada: pulsa Reconectar':'Sin conexión: se sincronizará al volver');if(String(e.message)=='401')render()}
+  last=Date.now();pend=false;try{localStorage.setItem(LASTK,last)}catch(e){}setSt('ok','Todo sincronizado')}
+ catch(e){const m=String(e.message);
+  if(m=='401')setSt('warn','Sesión caducada: reconecta desde Ajustes');
+  else if(m=='403'||m=='404')setSt('err','Error '+m+': activa Google Drive API en Google Cloud, o sal, vuelve a entrar y marca el permiso de Drive');
+  else if(/^\d+$/.test(m))setSt('err','Error de Drive '+m);
+  else setSt('warn','Sin conexión: los cambios se enviarán al volver')}
  busy=0};
-const got=async resp=>{if(resp.error){tok=null;exp=0;say('Pulsa «Reconectar» o «Entrar con Google»');render();return}
+const got=async resp=>{if(resp.error){tok=null;exp=0;setSt('warn','Hace falta reconectar con Google');return}
  tok=resp.access_token;exp=Date.now()+(resp.expires_in-120)*1000;
  try{const u=await(await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+tok}})).json();email=u.email||''}catch(e){}
  if(RT.owner&&RT.owner!=email){RT.rs=[];RT.cur=null;S=null;RT.gone={}}RT.owner=email;persist();
- try{localStorage.setItem(FLAG,email)}catch(e){}render();sync()};
-tc=google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:'https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/userinfo.email',callback:got,error_callback:()=>{say('Pulsa «Reconectar» o «Entrar con Google»');render()}});
-try{email=localStorage.getItem(FLAG)||''}catch(e){}
+ try{localStorage.setItem(FLAG,email)}catch(e){}setSt('sync','Sincronizando…');render();sync()};
+tc=google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:'https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/userinfo.email',callback:got,error_callback:()=>setSt('warn','Hace falta reconectar con Google')});
 if(email)tc.requestAccessToken({prompt:'',hint:email});
-setInterval(()=>{if(on())sync()},30000);
+setInterval(()=>{if(on())sync();else if(email&&stk=='ok')setSt('warn','Sesión caducada: reconecta desde Ajustes')},30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&on())sync()});
 window.CLOUD={
- ui:()=>on()?`<span class="mu" id="cst">${esc(st)}</span><span class="mu">${esc(email)}</span><button class="q" data-cl="out">Salir</button>`:email?`<span class="mu" id="cst">${esc(st)}</span><button class="p" data-cl="in">Reconectar</button><button class="q" data-cl="out">Salir</button>`:`<span class="mu" id="cst">${esc(st)}</span><button class="p" data-cl="in">Entrar con Google</button>`,
+ ui:()=>`<button class="ci ${stk}" id="cico" data-cl="ajustes" data-t="${esc(tipText())}" aria-label="Estado de la sincronización">${ICON}</button>`,
+ panel:()=>`<div class="c" id="cpan" style="grid-column:1/-1">${inner()}</div>`,
+ ajustes:()=>{RT.aj=1;render()},
+ sync:()=>sync(),
  in:()=>tc.requestAccessToken(email?{prompt:'',hint:email}:{prompt:'select_account'}),
- out:async()=>{if(on()){try{await sync()}catch(e){}google.accounts.oauth2.revoke(tok,()=>{})}tok=null;exp=0;email='';try{localStorage.removeItem(FLAG)}catch(e){}RT.rs=[];RT.cur=null;S=null;RT.gone={};RT.owner='';persist();say('');render()},
- push:all=>{if(!email)return;if(all)RT.rs.forEach(r=>r.u=Date.now());sched()},
- del:id=>{if(email){RT.gone[id]=Date.now();persist();sched()}}};
+ out:async()=>{if(on()){try{await sync()}catch(e){}google.accounts.oauth2.revoke(tok,()=>{})}tok=null;exp=0;email='';pend=false;try{localStorage.removeItem(FLAG)}catch(e){}RT.rs=[];RT.cur=null;S=null;RT.gone={};RT.owner='';persist();setSt('off','No has iniciado sesión');render()},
+ push:all=>{if(!email)return;if(all)RT.rs.forEach(r=>r.u=Date.now());pend=true;refresh();sched()},
+ del:id=>{if(email){RT.gone[id]=Date.now();persist();pend=true;refresh();sched()}}};
 }
 </script>
 </body></html>
