@@ -54,9 +54,24 @@ button.q{background:none;color:var(--ac);border:1px solid var(--ac);border-radiu
 .ci.off{color:var(--mu)}.ci.sync{color:#3b82f6;animation:pl 1s ease-in-out infinite}.ci.ok{color:#22a55b}.ci.warn{color:#f59e0b}.ci.err{color:#e5484d}
 @keyframes pl{50%{opacity:.35}}
 button.ci[data-t]:hover::after,button.ci[data-t]:focus::after{content:attr(data-t);position:absolute;top:calc(100% + 6px);right:0;z-index:30;width:max-content;max-width:280px;white-space:pre-line;text-align:left;background:var(--tx);color:var(--bg);padding:8px 10px;border-radius:8px;font-size:13px;line-height:1.4;font-weight:400;box-shadow:0 4px 14px #0004}
+.rgrid{display:grid;gap:14px;grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:900px){.rgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.rgrid{grid-template-columns:minmax(0,1fr)}}
+.rc{--cc:var(--ac);display:grid;grid-template-columns:1fr 2.75fr;background:var(--sf);border:1px solid var(--bd);border-radius:18px;overflow:hidden;cursor:pointer;min-height:130px}
+.rc:hover{border-color:var(--cc);box-shadow:0 2px 10px #0002}
+.col .rc:nth-child(4n+1){--cc:var(--c1)}.col .rc:nth-child(4n+2){--cc:var(--c2)}.col .rc:nth-child(4n+3){--cc:var(--c3)}.col .rc:nth-child(4n+4){--cc:var(--c4)}
+.rl{background:color-mix(in srgb,var(--cc) 24%,var(--sf));color:var(--tx);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px 6px;font-size:20px;font-weight:700}
+.rl .ln{display:block;width:70%;height:1px;background:currentColor;opacity:.45}
+.rr{padding:14px 14px 12px;display:flex;flex-direction:column;min-width:0}
+.rs{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu)}
+.rname{font-size:22px;font-weight:700;line-height:1.2;margin-top:4px;overflow-wrap:anywhere;flex:1}
+.ed{align-self:flex-end;display:inline-flex;background:none;border:1px solid var(--bd);color:var(--ac);border-radius:10px;padding:6px;cursor:pointer;margin-top:8px}.ed:hover{border-color:var(--ac)}
 textarea{min-height:160px;font:12px/1.4 ui-monospace,Menlo,monospace}
 </style></head><body>
 <header><div id="top"></div><nav id="nav"></nav></header><main id="app"></main><div id="tip"></div>
+<script>
+/* ====== PEGA AQUÍ el ID de cliente de OAuth de Google (termina en .apps.googleusercontent.com) ====== */
+const CLIENT_ID="790314741604-3k8464khbt2cfnrse00le435lcmu4i5d.apps.googleusercontent.com";
+</script>
 <script>
 const KEY='ctrl_eventos_v2',R_=(n,f)=>Array.from({length:n},f);
 const def=()=>({sc:R_(20,()=>({c:'',n:'',a:''})),st:R_(20,()=>({c:'',n:'',a:''})),ac:R_(12,()=>({n:'',d:''})),ev:R_(10,()=>({n:'',d:''})),
@@ -77,7 +92,7 @@ const T=v=>String(v??'').trim().toLowerCase(),H=v=>String(v??'').trim()!=='',N=v
 const f=n=>n.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' €',sum=a=>a.reduce((s,x)=>s+x,0);
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
 const fd=d=>d?new Date(d+'T00:00').toLocaleDateString('es-ES',{dateStyle:'long'}):'';
-const rt=r=>((r.y1&&r.y2?r.y1+'/'+r.y2:'')+' '+(r.n||'')).trim()||'Ronda sin nombre';
+const rt=r=>([r.y1,r.y2].map(x=>String(x||'').trim()).filter(Boolean).sort((a,b)=>parseInt(a)-parseInt(b)).join('/')+' '+(r.n||'')).trim()||'Ronda sin nombre';
 const P=p=>p.split('.').map(x=>/^\d+$/.test(x)?+x:x),get=p=>P(p).reduce((o,k)=>o[k],S);
 const set=(p,v)=>{const a=P(p),l=a.pop();a.reduce((o,k)=>o[k],S)[l]=v};
 const I=(p,c='',ph='',l='')=>`<input class="${c}" data-p="${p}" value="${esc(get(p))}" placeholder="${ph}"${l?` list="${l}"`:''}>`;
@@ -168,11 +183,20 @@ const vFondo=()=>`<h1>Dinero en fondo</h1><p class="s">Bote para campamentos: ev
  <div class="c"><h2>Acampadas</h2><table><tr><th>Acampada</th><th class="r">Fondo utilizado</th><th class="r">Imprevistos no usados</th></tr>${S.ac.map((_,i)=>`<tr><td>${esc(nm(S.ac,i,'Acampada'))}</td><td class="r">${f(N(S.A[i].fd))}</td><td>${I('I.'+i,'n')}</td></tr>`).join('')}</table></div>
  <div class="c"><h2>Dinero en fondo</h2><div class="big">${K('fd.tot')}</div>${kv('Ingresos de eventos',K('fd.ing'))}${kv('Usado en acampadas',K('fd.gas'))}${kv('Imprevistos no usados',K('fd.imp'))}</div></div>`;
 
-let NM=0;
-const vRondas=()=>`<div class="row"><div style="flex:1"><h1>Rondas solares</h1><p class="s" style="margin:0">Elige una ronda o crea una nueva. Cada ronda tiene sus propios scouts, eventos, acampadas y cuentas.</p></div><button class="p" data-nm="1">+ Crear ronda</button></div>
- <div class="g">${RT.rs.map((r,i)=>`<div class="c"><h2>${esc(rt(r))}</h2><div class="row" style="margin:0"><button class="p" data-open="${i}">Abrir</button><button class="q" data-del="${i}">Eliminar</button></div></div>`).join('')}</div>
- ${NM?`<div class="mo"><div class="md" style="max-width:440px"><h2>Nueva ronda solar</h2><div class="kv"><span>Años</span><span style="display:flex;gap:6px;width:200px"><input id="ry1" class="n" placeholder="2025" data-h="Año en que empieza la ronda solar."><input id="ry2" class="n" placeholder="2026" data-h="Año en que termina la ronda solar."></span></div>
- <div class="kv"><span>Nombre</span><span style="width:200px"><input id="rn" placeholder="Nombre de la ronda" data-h="Nombre de la ronda solar (opcional)."></span></div><div class="row" style="margin:14px 0 0"><button class="p" id="mk">Crear ronda</button><button class="q" data-nm="0">Cancelar</button></div></div></div>`:''}`;
+let NM=0,ED=null,GW=false,RO=false,GATE=typeof CLIENT_ID!=='undefined'&&!CLIENT_ID.startsWith('PEGA');
+const PENCIL='<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>';
+const yrs=r=>{const a=[r.y1,r.y2].map(x=>String(x||'').trim()).filter(Boolean).sort((a,b)=>N(a)-N(b));return a.length?a.map(x=>`<span>${esc(x)}</span>`).join('<i class="ln"></i>'):'<span>—</span>'};
+const yk=r=>{const a=[r.y1,r.y2].map(x=>parseInt(x)).filter(x=>!isNaN(x));return a.length?[Math.max(...a),Math.min(...a)]:[-1,-1]};
+const ordered=()=>RT.rs.map((r,i)=>({r,i,k:yk(r)})).sort((a,b)=>b.k[0]-a.k[0]||b.k[1]-a.k[1]||String(a.r.n||'').localeCompare(String(b.r.n||''),'es'));
+const rmodal=()=>{const r=ED?RT.rs.find(x=>x.id==ED):null;if(!NM&&!r)return'';const v=k=>esc(r?r[k]||'':'');
+ return `<div class="mo"><div class="md" style="max-width:440px"><h2>${r?'Editar ronda solar':'Nueva ronda solar'}</h2><div class="kv"><span>Años</span><span style="display:flex;gap:6px;width:200px"><input id="ry1" class="n" placeholder="2025" value="${v('y1')}" data-h="Año en que empieza la ronda solar."><input id="ry2" class="n" placeholder="2026" value="${v('y2')}" data-h="Año en que termina la ronda solar."></span></div>
+ <div class="kv"><span>Nombre</span><span style="width:200px"><input id="rn" placeholder="Nombre de la ronda" value="${v('n')}" data-h="Nombre de la ronda solar (opcional)."></span></div><div class="row" style="margin:14px 0 0"><button class="p" id="${r?'sv':'mk'}">${r?'Guardar':'Crear ronda'}</button>${r?`<button class="q" data-delr="${esc(r.id)}">Eliminar</button>`:''}<button class="q" data-nm="0">Cancelar</button></div></div></div>`};
+const vRondas=()=>`<div class="row"><div style="flex:1"><h1>Rondas solares</h1><p class="s" style="margin:0">Pulsa una ronda para abrirla.${RO?'':' Usa el lápiz de cada ficha para editarla o eliminarla.'}</p></div>${RO?'':'<button class="p" data-nm="1">+ Crear ronda</button>'}</div>
+ ${RT.rs.length?'':'<p class="mu">Todavía no hay rondas guardadas en este navegador.</p>'}
+ <div class="rgrid">${ordered().map(({r,i})=>`<div class="rc" data-open="${i}"><div class="rl">${yrs(r)}</div><div class="rr"><div class="rs">Ronda Solar</div><div class="rname">${esc(r.n||'Sin nombre')}</div><button class="ed" data-edit="${esc(r.id)}" aria-label="Editar ronda" data-h="Editar años y nombre, o eliminar la ronda.">${PENCIL}</button></div></div>`).join('')}</div>
+ ${rmodal()}`;
+const vGate=()=>`<div class="c" style="max-width:520px;margin:50px auto;text-align:center"><h1>Cuentas Grupo Scout</h1><p class="s">Inicia la sincronización con tu cuenta de Google para trabajar con tus datos en cualquier dispositivo.</p><p class="mu" id="gst" style="min-height:1.4em">${esc(window.CLOUD?CLOUD.msg():'')}</p><div class="row" style="justify-content:center;margin:0"><button class="p" data-cl="in">Iniciar sincronización con Google</button><button class="q" data-g="ro">Ver datos sin sincronizar</button></div></div>
+ ${GW?`<div class="mo"><div class="md" style="max-width:480px"><h2>Modo solo lectura</h2><p>Si continúas sin sincronizar <b>no podrás editar nada</b>. Solo verás los datos guardados en este navegador, que pueden no ser los más recientes.</p><div class="row" style="margin:14px 0 0"><button class="p" data-g="okro">Entendido, ver datos</button><button class="q" data-g="cancel">Cancelar</button></div></div></div>`:''}`;
 const vAj=()=>`<h1>Ajustes</h1><div class="g">${window.CLOUD?CLOUD.panel():''}<div class="c"><h2>Tema</h2><div class="row" style="margin:0">${['claro','oscuro','loto','intermedio','fiesta','neon','atardecer'].map(t=>`<button class="${document.documentElement.dataset.theme==t?'p':'q'}" data-th="${t}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div></div>
  <div class="c" style="grid-column:1/-1"><h2>Copia de seguridad</h2><p class="s">Tus datos (todas las rondas) se guardan solos en este navegador. Descarga un archivo para guardarlos o pasarlos a otro dispositivo, y cárgalo para recuperarlos.</p>
  <div class="row"><button class="p" id="dl">Descargar copia</button><button class="q" id="ld">Cargar copia</button><input type="file" id="fl" accept=".json,application/json" hidden><span id="msg" class="mu"></span></div></div></div>`;
@@ -180,28 +204,35 @@ const vAj=()=>`<h1>Ajustes</h1><div class="g">${window.CLOUD?CLOUD.panel():''}<d
 function render(){
  const th=RT.th||(matchMedia('(prefers-color-scheme:dark)').matches?'oscuro':'claro');document.documentElement.dataset.theme=th;document.documentElement.classList.toggle('col',['fiesta','neon','atardecer'].includes(th));
  const r=RT.cur!=null?RT.rs[RT.cur]:null;
- document.getElementById('top').innerHTML=`<b>Cuentas Grupo Scout</b>${r?`<span class="mu">${esc(rt(r))}</span>`:''}<span class="sp"></span>${window.CLOUD?CLOUD.ui():''}${r?'<button class="q" data-go="r">Rondas</button>':''}${RT.aj?'<button class="p" data-go="a">✕ Cerrar ajustes</button>':'<button class="q" data-go="a">⚙ Ajustes</button>'}`;
- document.getElementById('nav').innerHTML=r&&!RT.aj?tabs.map(([k,l])=>`<button data-t="${k}" class="${k==S.ui.tab?'on':''}">${l}</button>`).join(''):'';
- let v;if(RT.aj)v=vAj();else if(!r)v=vRondas();else{v=dl()+({datos:vDatos,evento:vEvento,acampada:vAcampada,csc:()=>vCuentas('sc'),cst:()=>vCuentas('st'),fsc:()=>vFondoP('sc'),fst:()=>vFondoP('st'),fondo:vFondo})[S.ui.tab]()}
- document.getElementById('app').innerHTML=v;paint();
+ document.getElementById('top').innerHTML=`<b>Cuentas Grupo Scout</b>${RO&&!GATE?'<span class="mu">Solo lectura</span>':''}<span class="sp"></span>${GATE?'':(window.CLOUD?CLOUD.ui():'')+(r?`<button class="q" data-go="r" title="Volver a las rondas">${esc(rt(r))}</button>`:'')+(RT.aj?'<button class="p" data-go="a">✕ Cerrar ajustes</button>':'<button class="q" data-go="a">⚙ Ajustes</button>')}`;
+ document.getElementById('nav').innerHTML=r&&!RT.aj&&!GATE?tabs.map(([k,l])=>`<button data-t="${k}" class="${k==S.ui.tab?'on':''}">${l}</button>`).join(''):'';
+ let v;if(GATE)v=vGate();else if(RT.aj)v=vAj();else if(!r)v=vRondas();else{v=dl()+({datos:vDatos,evento:vEvento,acampada:vAcampada,csc:()=>vCuentas('sc'),cst:()=>vCuentas('st'),fsc:()=>vFondoP('sc'),fst:()=>vFondoP('st'),fondo:vFondo})[S.ui.tab]()}
+ document.getElementById('app').innerHTML=v;
+ if(RO&&!GATE){document.querySelectorAll('#app [data-p]').forEach(e=>e.disabled=true);document.querySelectorAll('#app [data-add],#app [data-nm],#app [data-edit],#ld').forEach(e=>e.style.display='none')}
+ paint();
 }
 const tip=document.getElementById('tip');
 document.addEventListener('focusin',e=>{const h=hintFor(e.target);if(!h){tip.style.display='none';return}tip.textContent=h;tip.style.display='block';const r=e.target.getBoundingClientRect(),w=tip.offsetHeight;tip.style.left=Math.max(8,Math.min(r.left,innerWidth-270))+'px';tip.style.top=(r.top>w+50?r.top-w-8:r.bottom+8)+'px'});
 document.addEventListener('focusout',()=>tip.style.display='none');
-document.addEventListener('input',e=>{const p=e.target.dataset.p;if(p&&S){set(p,e.target.value);save();paint()}});
-document.addEventListener('change',e=>{if(e.target.id=='fl'){const fi=e.target.files[0];e.target.value='';if(fi)fi.text().then(tx=>{try{const o=JSON.parse(tx);RT=Object.assign({cur:null,th:RT.th,aj:1,rs:[],owner:RT.owner,gone:RT.gone},o);RT.rs.forEach(r=>r.d=norm(r.d));fixIds();RT.cur=null;RT.aj=1;S=null;persist();window.CLOUD&&CLOUD.push(1);render();msg.textContent='Copia cargada.'}catch(x){msg.textContent='No se pudo leer el archivo.'}});return}const s=e.target.dataset.s;if(s){set(s,+e.target.value);save();render()}});
+document.addEventListener('input',e=>{const p=e.target.dataset.p;if(p&&S&&!RO){set(p,e.target.value);save();paint()}});
+document.addEventListener('change',e=>{if(e.target.id=='fl'){if(RO)return;const fi=e.target.files[0];e.target.value='';if(fi)fi.text().then(tx=>{try{const o=JSON.parse(tx);RT=Object.assign({cur:null,th:RT.th,aj:1,rs:[],owner:RT.owner,gone:RT.gone},o);RT.rs.forEach(r=>r.d=norm(r.d));fixIds();RT.cur=null;RT.aj=1;S=null;persist();window.CLOUD&&CLOUD.push(1);render();msg.textContent='Copia cargada.'}catch(x){msg.textContent='No se pudo leer el archivo.'}});return}const s=e.target.dataset.s;if(s){set(s,+e.target.value);save();render()}});
 const ADD={sc:()=>{S.sc.push({c:'',n:'',a:''});S.X.sc.push(R_(S.ev.length,()=>''));S.F.sc.forEach(a=>a.push({p:'',d:''}))},
  st:()=>{S.st.push({c:'',n:'',a:''});S.X.st.push(R_(S.ev.length,()=>''));S.F.st.forEach(a=>a.push({p:'',d:''}))},
  ev:()=>{S.ev.push({n:'',d:''});S.E.push(def().E[0]);['sc','st'].forEach(k=>S.X[k].forEach(r=>r.push('')))},
  ac:()=>{S.ac.push({n:'',d:''});S.A.push(def().A[0]);['sc','st'].forEach(k=>S.F[k].push(R_(S[k].length,()=>({p:'',d:''}))));S.I.push('')}};
 const open=i=>{RT.cur=i;S=RT.rs[i].d;RT.aj=0;save();render();scrollTo(0,0)};
-document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const D=t.dataset;
- if(D.t){S.ui.tab=D.t;save();render();scrollTo(0,0)}
+document.addEventListener('click',e=>{const rc=e.target.closest('.rc');if(rc&&!e.target.closest('button')){open(+rc.dataset.open);return}const t=e.target.closest('button');if(!t)return;const D=t.dataset;
+ if(RO&&(D.add||D.delr||D.edit!=null||D.nm=='1'||t.id=='mk'||t.id=='sv'||t.id=='ld'||D.fill))return;
+ if(D.g){if(D.g=='ro')GW=true;else if(D.g=='cancel')GW=false;else{GW=false;GATE=false;RO=true;window.CLOUD&&CLOUD.ro&&CLOUD.ro()}render()}
+ else if(D.edit!=null){ED=D.edit;render()}
+ else if(t.id=='sv'){const r=RT.rs.find(x=>x.id==ED);if(r){r.n=rn.value.trim();r.y1=ry1.value.trim();r.y2=ry2.value.trim();r.u=Date.now();window.CLOUD&&CLOUD.push&&CLOUD.push()}ED=null;persist();render()}
+ else if(D.delr){if(t.dataset.ok){const i=RT.rs.findIndex(x=>x.id==D.delr);window.CLOUD&&CLOUD.del(D.delr);if(i>=0)RT.rs.splice(i,1);if(RT.cur!=null&&!RT.rs[RT.cur]){RT.cur=null;S=null}ED=null;persist();render()}else{t.dataset.ok=1;t.textContent='Pulsa de nuevo para confirmar'}}
+ else if(D.t){S.ui.tab=D.t;save();render();scrollTo(0,0)}
  else if(D.go){if(D.go=='a')RT.aj=RT.aj?0:1;else{RT.cur=null;S=null;RT.aj=0}save();render()}
  else if(D.th){RT.th=D.th;save();render()}
  else if(D.add){if(ADD[D.add])ADD[D.add]();else{const r=get(D.add);r.push(Object.fromEntries(Object.keys(r[0]).map(k=>[k,''])))}save();render()}
- else if(D.cl){CLOUD[D.cl]()}
- else if(D.nm!=null){NM=+D.nm;render()}
+ else if(D.cl){window.CLOUD&&CLOUD[D.cl]&&CLOUD[D.cl]()}
+ else if(D.nm!=null){NM=+D.nm;ED=null;render()}
  else if(D.open)open(+D.open);
  else if(D.del!=null){if(t.dataset.ok){window.CLOUD&&CLOUD.del(RT.rs[+D.del].id);RT.rs.splice(+D.del,1);RT.cur=null;S=null;save();render()}else{t.dataset.ok=1;t.textContent='Pulsa de nuevo para confirmar'}}
  else if(t.id=='mk'){NM=0;RT.rs.push({id:uid(),n:rn.value.trim(),y1:ry1.value.trim(),y2:ry2.value.trim(),d:def()});open(RT.rs.length-1)}
@@ -213,10 +244,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
 });
 render();
 </script><script type="module">
-/* ====== PEGA AQUÍ el ID de cliente de OAuth de Google (termina en .apps.googleusercontent.com) ====== */
-const CLIENT_ID="790314741604-3k8464khbt2cfnrse00le435lcmu4i5d.apps.googleusercontent.com";
 if(!CLIENT_ID.startsWith("PEGA")){
 await new Promise(r=>{const e=document.createElement('script');e.src='https://accounts.google.com/gsi/client';e.onload=r;e.onerror=r;document.head.appendChild(e)});
+if(!window.google){window.CLOUD={ui:()=>'',panel:()=>'<div class="c" style="grid-column:1/-1"><h2>Sincronización con Google Drive</h2><p class="s">No se pudo cargar Google. Comprueba tu conexión.</p></div>',msg:()=>'Sin conexión con Google: puedes ver tus datos sin sincronizar.',in:()=>{},ro:()=>{},push(){},del(){}};render()}else{
 const FN='cuentas_grupo_scout.json',D3='https://www.googleapis.com/drive/v3/',UP='https://www.googleapis.com/upload/drive/v3/',FLAG='cgs_drive_sesion',LASTK='cgs_ultima_sync';
 RT.gone=RT.gone||{};
 let tok=null,exp=0,email='',busy=0,tm=null,tc=null,pend=false,last=0,stk='off',stm='No has iniciado sesión';
@@ -230,7 +260,7 @@ const tipText=()=>`Sincronización con Google Drive\nEstado: ${stm}\nCuenta: ${e
 const inner=()=>`<h2>Sincronización con Google Drive</h2><div class="row" style="margin-bottom:8px"><span class="ci ${stk}">${ICON}</span><b>${esc(NAMES[stk])}</b><span class="mu">${esc(stm)}</span></div>${kv('Cuenta',esc(email||'—'))}${kv('Última sincronización',hora(last))}${kv('Cambios pendientes',pend?'Sí':'No')}
 <div class="row" style="margin:12px 0 0">${email?`${on()?'<button class="p" data-cl="sync">Sincronizar ahora</button>':'<button class="p" data-cl="in">Reconectar</button>'}<button class="q" data-cl="out">Salir</button>`:'<button class="p" data-cl="in">Entrar con Google</button>'}</div>
 <p class="s" style="margin:12px 0 0">Icono de la barra superior: gris = sin sesión, azul = sincronizando, verde = todo sincronizado, naranja = sin conexión o sesión caducada, rojo = error.</p>`;
-const refresh=()=>{const b=document.getElementById('cico');if(b){b.className='ci '+stk;b.dataset.t=tipText()}const p=document.getElementById('cpan');if(p)p.innerHTML=inner()};
+const refresh=()=>{const b=document.getElementById('cico');if(b){b.className='ci '+stk;b.dataset.t=tipText()}const p=document.getElementById('cpan');if(p)p.innerHTML=inner();const g=document.getElementById('gst');if(g)g.textContent=stk=='off'?'':stm};
 const setSt=(k,m)=>{stk=k;stm=m;refresh()};
 const api=async(path,o={},base=D3)=>{const r=await fetch(base+path,{...o,headers:{Authorization:'Bearer '+tok,...(o.headers||{})}});if(r.status==401){tok=null;exp=0;throw new Error('401')}if(!r.ok)throw new Error(r.status);return r};
 const findFile=async()=>{const j=await(await api("files?spaces=appDataFolder&fields=files(id)&q="+encodeURIComponent("name='"+FN+"'"))).json();return j.files&&j.files[0]?j.files[0].id:null};
@@ -261,7 +291,7 @@ const got=async resp=>{if(resp.error){tok=null;exp=0;setSt('warn','Hace falta re
  tok=resp.access_token;exp=Date.now()+(resp.expires_in-120)*1000;
  try{const u=await(await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+tok}})).json();email=u.email||''}catch(e){}
  if(RT.owner&&RT.owner!=email){RT.rs=[];RT.cur=null;S=null;RT.gone={}}RT.owner=email;persist();
- try{localStorage.setItem(FLAG,email)}catch(e){}setSt('sync','Sincronizando…');render();sync()};
+ try{localStorage.setItem(FLAG,email)}catch(e){}GATE=false;RO=false;setSt('sync','Sincronizando…');render();sync()};
 tc=google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:'https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/userinfo.email',callback:got,error_callback:()=>setSt('warn','Hace falta reconectar con Google')});
 if(email)tc.requestAccessToken({prompt:'',hint:email});
 setInterval(()=>{if(on())sync();else if(email&&stk=='ok')setSt('warn','Sesión caducada: reconecta desde Ajustes')},30000);
@@ -270,11 +300,11 @@ window.CLOUD={
  ui:()=>`<button class="ci ${stk}" id="cico" data-cl="ajustes" data-t="${esc(tipText())}" aria-label="Estado de la sincronización">${ICON}</button>`,
  panel:()=>`<div class="c" id="cpan" style="grid-column:1/-1">${inner()}</div>`,
  ajustes:()=>{RT.aj=1;render()},
- sync:()=>sync(),
+ sync:()=>sync(),msg:()=>stk=='off'?'':stm,ro:()=>setSt('off','Solo lectura: datos guardados en este navegador'),
  in:()=>tc.requestAccessToken(email?{prompt:'',hint:email}:{prompt:'select_account'}),
- out:async()=>{if(on()){try{await sync()}catch(e){}google.accounts.oauth2.revoke(tok,()=>{})}tok=null;exp=0;email='';pend=false;try{localStorage.removeItem(FLAG)}catch(e){}RT.rs=[];RT.cur=null;S=null;RT.gone={};RT.owner='';persist();setSt('off','No has iniciado sesión');render()},
- push:all=>{if(!email)return;if(all)RT.rs.forEach(r=>r.u=Date.now());pend=true;refresh();sched()},
+ out:async()=>{if(on()){try{await sync()}catch(e){}google.accounts.oauth2.revoke(tok,()=>{})}tok=null;exp=0;email='';pend=false;try{localStorage.removeItem(FLAG)}catch(e){}RT.rs=[];RT.cur=null;S=null;RT.gone={};RT.owner='';persist();setSt('off','No has iniciado sesión');GATE=true;RO=false;render()},
+ push:all=>{if(!email||RO)return;if(all)RT.rs.forEach(r=>r.u=Date.now());pend=true;refresh();sched()},
  del:id=>{if(email){RT.gone[id]=Date.now();persist();pend=true;refresh();sched()}}};
-}
+}}
 </script>
 </body></html>
