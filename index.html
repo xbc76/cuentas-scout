@@ -65,6 +65,7 @@ button.ci[data-t]:hover::after,button.ci[data-t]:focus::after{content:attr(data-
 .rs{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu)}
 .rname{font-size:22px;font-weight:700;line-height:1.2;margin-top:4px;overflow-wrap:anywhere;flex:1}
 .ed{align-self:flex-end;display:inline-flex;background:none;border:1px solid var(--bd);color:var(--ac);border-radius:10px;padding:6px;cursor:pointer;margin-top:8px}.ed:hover{border-color:var(--ac)}
+.dg{background:none;border:1px solid var(--ng);color:var(--ng);border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer}.dg.on{background:var(--ng);color:#fff;font-weight:600}
 textarea{min-height:160px;font:12px/1.4 ui-monospace,Menlo,monospace}
 </style></head><body>
 <header><div id="top"></div><nav id="nav"></nav></header><main id="app"></main><div id="tip"></div>
@@ -190,7 +191,7 @@ const yk=r=>{const a=[r.y1,r.y2].map(x=>parseInt(x)).filter(x=>!isNaN(x));return
 const ordered=()=>RT.rs.map((r,i)=>({r,i,k:yk(r)})).sort((a,b)=>b.k[0]-a.k[0]||b.k[1]-a.k[1]||String(a.r.n||'').localeCompare(String(b.r.n||''),'es'));
 const rmodal=()=>{const r=ED?RT.rs.find(x=>x.id==ED):null;if(!NM&&!r)return'';const v=k=>esc(r?r[k]||'':'');
  return `<div class="mo"><div class="md" style="max-width:440px"><h2>${r?'Editar ronda solar':'Nueva ronda solar'}</h2><div class="kv"><span>Años</span><span style="display:flex;gap:6px;width:200px"><input id="ry1" class="n" placeholder="2025" value="${v('y1')}" data-h="Año en que empieza la ronda solar."><input id="ry2" class="n" placeholder="2026" value="${v('y2')}" data-h="Año en que termina la ronda solar."></span></div>
- <div class="kv"><span>Nombre</span><span style="width:200px"><input id="rn" placeholder="Nombre de la ronda" value="${v('n')}" data-h="Nombre de la ronda solar (opcional)."></span></div><div class="row" style="margin:14px 0 0"><button class="p" id="${r?'sv':'mk'}">${r?'Guardar':'Crear ronda'}</button>${r?`<button class="q" data-delr="${esc(r.id)}">Eliminar</button>`:''}<button class="q" data-nm="0">Cancelar</button></div></div></div>`};
+ <div class="kv"><span>Nombre</span><span style="width:200px"><input id="rn" placeholder="Nombre de la ronda" value="${v('n')}" data-h="Nombre de la ronda solar (opcional)."></span></div><div class="row" style="margin:14px 0 0"><button class="p" id="${r?'sv':'mk'}">${r?'Guardar':'Crear ronda'}</button><button class="q" data-nm="0">Cancelar</button></div>${r?`<div style="margin-top:12px"><button class="dg" data-delr="${esc(r.id)}">Eliminar</button></div>`:''}</div></div>`};
 const vRondas=()=>`<div class="row"><div style="flex:1"><h1>Rondas solares</h1><p class="s" style="margin:0">Pulsa una ronda para abrirla.${RO?'':' Usa el lápiz de cada ficha para editarla o eliminarla.'}</p></div>${RO?'':'<button class="p" data-nm="1">+ Crear ronda</button>'}</div>
  ${RT.rs.length?'':'<p class="mu">Todavía no hay rondas guardadas en este navegador.</p>'}
  <div class="rgrid">${ordered().map(({r,i})=>`<div class="rc" data-open="${i}"><div class="rl">${yrs(r)}</div><div class="rr"><div class="rs">Ronda Solar</div><div class="rname">${esc(r.n||'Sin nombre')}</div><button class="ed" data-edit="${esc(r.id)}" aria-label="Editar ronda" data-h="Editar años y nombre, o eliminar la ronda.">${PENCIL}</button></div></div>`).join('')}</div>
@@ -226,7 +227,7 @@ document.addEventListener('click',e=>{const rc=e.target.closest('.rc');if(rc&&!e
  if(D.g){if(D.g=='ro')GW=true;else if(D.g=='cancel')GW=false;else{GW=false;GATE=false;RO=true;window.CLOUD&&CLOUD.ro&&CLOUD.ro()}render()}
  else if(D.edit!=null){ED=D.edit;render()}
  else if(t.id=='sv'){const r=RT.rs.find(x=>x.id==ED);if(r){r.n=rn.value.trim();r.y1=ry1.value.trim();r.y2=ry2.value.trim();r.u=Date.now();window.CLOUD&&CLOUD.push&&CLOUD.push()}ED=null;persist();render()}
- else if(D.delr){if(t.dataset.ok){const i=RT.rs.findIndex(x=>x.id==D.delr);window.CLOUD&&CLOUD.del(D.delr);if(i>=0)RT.rs.splice(i,1);if(RT.cur!=null&&!RT.rs[RT.cur]){RT.cur=null;S=null}ED=null;persist();render()}else{t.dataset.ok=1;t.textContent='Pulsa de nuevo para confirmar'}}
+ else if(D.delr){if(t.dataset.ok){const i=RT.rs.findIndex(x=>x.id==D.delr);window.CLOUD&&CLOUD.del(D.delr);if(i>=0)RT.rs.splice(i,1);if(RT.cur!=null&&!RT.rs[RT.cur]){RT.cur=null;S=null}ED=null;persist();render()}else{t.dataset.ok=1;t.classList.add('on');t.textContent='Confirma la eliminación de la ronda'}}
  else if(D.t){S.ui.tab=D.t;save();render();scrollTo(0,0)}
  else if(D.go){if(D.go=='a')RT.aj=RT.aj?0:1;else{RT.cur=null;S=null;RT.aj=0}save();render()}
  else if(D.th){RT.th=D.th;save();render()}
