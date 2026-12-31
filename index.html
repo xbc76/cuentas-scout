@@ -67,6 +67,45 @@ button.ci[data-t]:hover::after,button.ci[data-t]:focus::after{content:attr(data-
 .ed{align-self:flex-end;display:inline-flex;background:none;border:1px solid var(--bd);color:var(--ac);border-radius:10px;padding:6px;cursor:pointer;margin-top:8px}.ed:hover{border-color:var(--ac)}
 .dg,.dg.on{background:#d32f2f;border:1px solid #d32f2f;color:#fff;font-weight:700;border-radius:8px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}.dg:hover{background:#b71c1c;border-color:#b71c1c}
 textarea{min-height:160px;font:12px/1.4 ui-monospace,Menlo,monospace}
+
+.ph{display:none}
+.pw,.pw>tbody,.pw>tbody>tr,.pw>tbody>tr>td{display:block}
+.pw>thead,.pw>tfoot{display:none}
+.pw>tbody>tr>td{padding:0!important;border:0!important;white-space:normal!important;background:none!important}
+@page{size:A4 portrait;margin:0}
+@page wide{size:A4 landscape;margin:0}
+@media print{
+:root,:root[data-theme]{--bg:#fff;--sf:#fff;--tx:#000;--mu:#444;--bd:#bbb;--ac:#000;--ac2:#eee;--in:#fff;--ng:#b00020}
+body{background:#fff;color:#000;font-size:11px}
+header,#tip,.mo,[data-add],[data-fill],[data-pm],[data-cl],.pbtn,.ah span,h1,p.s,select,.row>.mu{display:none!important}
+main{max-width:none;padding:0 10mm!important}
+.pw{display:table;width:100%}.pw>thead{display:table-header-group}.pw>tfoot{display:table-footer-group}
+.pw>tbody{display:table-row-group}.pw>tbody>tr{display:table-row}.pw>tbody>tr>td{display:table-cell}
+.pw>thead>tr>td,.pw>tfoot>tr>td{padding:0!important;border:0!important;background:none!important}
+.pwsp{height:10mm}
+.ph{display:block;margin:0 0 10px;padding-bottom:6px;border-bottom:2px solid #000}
+.ph1{font-size:26px;font-weight:700;line-height:1.15}.ph2{font-size:19px;margin-top:3px}
+.g,.g2,.rgrid{display:block!important}.g>*,.g2>*{margin-bottom:8px}
+.c{border:1px solid #bbb!important;border-top:1px solid #bbb!important;box-shadow:none;break-inside:avoid;margin-bottom:8px}
+.row{margin-bottom:6px}
+.w{overflow:visible!important}
+.f1,.f2{position:static!important;box-shadow:none!important}
+th,td{background:#fff!important;color:#000!important;min-width:0!important;padding:2px 4px;white-space:normal}
+th{color:#000!important}.eh{background:#eee!important}
+td.r,th.r,.r{white-space:nowrap}
+table{font-size:10px}
+html[data-tab=csc] .c table,html[data-tab=cst] .c table{font-size:8px}
+html[data-tab=csc] th,html[data-tab=csc] td,html[data-tab=cst] th,html[data-tab=cst] td{padding:1px 2px}
+input,select,textarea{border:0!important;background:none!important;padding:0!important;min-width:0!important;width:100%;font-size:inherit;appearance:none;-webkit-appearance:none;outline:0}
+.cd input{width:100%}
+th,td,td.r,th.r{text-align:center!important}
+.pw>tbody>tr>td{text-align:left!important}
+input,input.n{text-align:center!important}
+.ah{pointer-events:none;color:#000}
+html[data-tab=csc] #app,html[data-tab=cst] #app{page:wide}
+html.np #app,html.np nav{display:none!important}
+html.np body::before{content:"Esta pantalla no se imprime. Abre una pestaña como Eventos, Acampadas, Cuentas o Dinero en fondo.";display:block;font-size:14px;padding:10mm}
+}
 </style></head><body>
 <header><div id="top"></div><nav id="nav"></nav></header><main id="app"></main><div id="tip"></div>
 <script>
@@ -153,21 +192,26 @@ const vDatos=()=>{const pe=k=>`<div class="w"><table><tr><th>Código</th><th>Nom
  return `<h1>Datos</h1><p class="s">Personas, acampadas y eventos de esta ronda. Abre un apartado para rellenarlo.</p>${acc('sc','Scouts',pe('sc'),'dat')}${acc('st','Scouters',pe('st'),'dat')}${acc('ac','Acampadas',li('ac','Acampada'),'dat')}${acc('ev','Eventos',li('ev','Evento'),'dat')}`};
 const pct=(i,t,p,L,ks,n)=>`<div class="c"><h2>${t}</h2><table><tr>${L.map(x=>`<th>${x}</th>`).join('')}</tr><tr>${L.map((_,j)=>`<td>${I(`E.${i}.${p}.${j}`,'n',ks[j])}</td>`).join('')}</tr></table><div class="kv"><span class="mu">Suma (debe ser 100 %)</span><b>${K(`e${i}.s${n}`)}</b></div></div>`;
 const evT=(i,t,title,dlid,hasD)=>`<div class="c"><h2>${title}</h2><div class="w"><table><tr><th>Código</th><th>Nombre</th>${hasD?'<th class="r">Aportado €</th>':''}<th class="r">Días</th><th class="r">Recaudado</th></tr>${S.E[i][t].map((_,j)=>`<tr><td class="cd">${I(`E.${i}.${t}.${j}.c`,'','',dlid)}</td><td class="nm">${K(`e${i}.${t}n${j}`)}</td>${hasD?`<td>${I(`E.${i}.${t}.${j}.d`,'n')}</td>`:''}<td>${I(`E.${i}.${t}.${j}.e`,'n')}</td><td class="r">${K(`e${i}.${t}r${j}`)}</td></tr>`).join('')}</table>${AB(`E.${i}.${t}`)}</div></div>`;
-const acc=(k,t,body,f='acc')=>`<div class="c" style="margin-top:14px;padding:0"><button class="ah" data-acc="${k}" data-af="${f}">${t}<span>${S.ui[f]==k?'▲':'▼'}</span></button>${S.ui[f]==k?`<div class="g2" style="padding:0 14px 14px">${body}</div>`:''}</div>`;
+const acc=(k,t,body,f='acc')=>`<div class="c" style="margin-top:14px;padding:0"><button class="ah" data-acc="${k}" data-af="${f}">${t}<span>${(PR||S.ui[f]==k)?'▲':'▼'}</span></button>${(PR||S.ui[f]==k)?`<div class="g2" style="padding:0 14px 14px">${body}</div>`:''}</div>`;
 const vEvento=()=>{const i=S.ui.e,d=S.ev[i].d;
  const mo=S.ui.pm?`<div class="mo"><div class="md"><div class="row"><h2 style="margin:0">Porcentajes de reparto · ${esc(nm(S.ev,i,'Evento'))}</h2><button class="p" data-pm="0">Listo</button></div><div class="g">${pct(i,'Mesa · productos Scout','pm',['Para scout','Para vendedores','Campamento'],['50','25','25'],1)}${pct(i,'Mesa · productos asociación Scout','pp',['Para vendedores','Campamento'],['50','50'],2)}${pct(i,'Barra','pb',['Para grupo scout','Para vendedores','Campamento'],['33,33','33,33','33,33'],3)}</div><p class="s" style="margin-top:12px">Déjalos vacíos para usar el reparto por defecto (en gris). Escribe el porcentaje sin el símbolo %.</p></div></div>`:'';
- return `<div class="row"><h1 style="margin:0">Evento</h1>${sel('ui.e',S.ev,'Evento','Elige el evento que quieres ver o rellenar.')}<span class="mu">${d?fd(d):'Sin fecha'}</span>${K(`e${i}.chk`)}<button class="q" data-pm="1">Porcentajes de reparto</button></div>
- <div class="g"><div class="c"><h2>Mesa</h2>${kv('Recaudado total mesa',K(`e${i}.D5`))}${kv('Bote para campamento',K(`e${i}.D6`))}</div>
- <div class="c"><h2>Barra</h2><div class="kv"><span>Recaudado total barra</span><span style="width:130px">${I(`E.${i}.barra`,'n','0')}</span></div>${kv('Bote para campamento',K(`e${i}.J6`))}${kv('Bote para grupo Scout',K(`e${i}.J7`))}</div></div>
- ${acc('mesa','Mesa',`<div style="grid-column:1/-1;display:flex;justify-content:center"><div class="c" style="min-width:300px"><div class="kv" style="border:0"><span>Productos asociación Scout</span><span style="width:130px">${I(`E.${i}.assoc`,'n','0')}</span></div></div></div>`+evT(i,'sc','Scouts · mesa','dsc',1)+evT(i,'ms','Scouters · mesa','dst',1))}${acc('barra','Barra',evT(i,'bs','Scouts · barra','dsc',0)+evT(i,'st','Scouters · barra','dst',0))}${mo}`};
+ const top=`<div class="row"><h1 style="margin:0">Evento</h1>${sel('ui.e',S.ev,'Evento','Elige el evento que quieres ver o rellenar.')}<span class="mu">${d?fd(d):'Sin fecha'}</span>${K(`e${i}.chk`)}<button class="q" data-pm="1">Porcentajes de reparto</button></div>`;
+ const sm=`${kv('Recaudado total mesa',K(`e${i}.D5`))}${kv('Bote para campamento',K(`e${i}.D6`))}`;
+ const sb=`<div class="kv"><span>Recaudado total barra</span><span style="width:130px">${I(`E.${i}.barra`,'n','0')}</span></div>${kv('Bote para campamento',K(`e${i}.J6`))}${kv('Bote para grupo Scout',K(`e${i}.J7`))}`;
+ const as=`<div style="grid-column:1/-1;display:flex;justify-content:center"><div class="c" style="min-width:300px"><div class="kv" style="border:0"><span>Productos asociación Scout</span><span style="width:130px">${I(`E.${i}.assoc`,'n','0')}</span></div></div></div>`;
+ const tm=evT(i,'sc','Scouts · mesa','dsc',1)+evT(i,'ms','Scouters · mesa','dst',1),tb=evT(i,'bs','Scouts · barra','dsc',0)+evT(i,'st','Scouters · barra','dst',0);
+ const big=(k,t,sum,body)=>{const op=PR||S.ui.acc==k;return `<div class="c" style="margin-top:14px;padding:0"><button class="ah" data-acc="${k}" data-af="acc">${t}<span>${op?'▲':'▼'}</span></button><div style="padding:0 14px 14px">${sum}</div>${op?`<div class="g2" style="padding:0 14px 14px">${body}</div>`:''}</div>`};
+ if(PR){const E_=S.E[i],sbp=kv('Recaudado total barra',f(N(E_.barra)))+kv('Bote para campamento',K(`e${i}.J6`))+kv('Bote para grupo Scout',K(`e${i}.J7`)),asp=H(E_.assoc)?`<div class="c">${kv('Productos asociación Scout',f(N(E_.assoc)))}</div>`:'';
+  return top+big('mesa','Mesa',sm,asp+tm)+big('barra','Barra',sbp,tb)}
+ return top+`<div class="g"><div class="c"><h2>Mesa</h2>${sm}</div><div class="c"><h2>Barra</h2>${sb}</div></div>`+acc('mesa','Mesa',as+tm)+acc('barra','Barra',tb)+mo};
 
 const vAcampada=()=>{const i=S.ui.a,b=`A.${i}`,L=(t,p)=>`<div class="kv"><span>${t}</span><span style="width:120px">${I(`${b}.${p}`,'n','0')}</span></div>`;
  return `<div class="row"><h1 style="margin:0">Acampada</h1>${sel('ui.a',S.ac,'Acampada','Elige la acampada que quieres ver o rellenar.')}<span class="mu">${fd(S.ac[i].d)}</span></div>
  <div class="g"><div class="c"><h2>Reparto por días</h2><div class="w"><table><tr><th>Código</th><th>Nombre</th><th class="r">Días</th><th class="r">Imprevisto</th><th class="r">A pagar</th></tr>${S.A[i].p.map((_,j)=>`<tr><td class="cd">${I(`${b}.p.${j}.c`,'','','dall')}</td><td class="nm">${K(`a${i}.n${j}`)}</td><td>${I(`${b}.p.${j}.d`,'n')}</td><td><input class="n" data-p="${b}.p.${j}.u" data-pk="a${i}.u${j}" value="${esc(S.A[i].p[j].u)}"></td><td class="r">${K(`a${i}.E${j}`)}</td></tr>`).join('')}</table>${AB(`A.${i}.p`)}</div></div>
- <div><div class="c" style="margin-bottom:14px"><h2>Ajustes</h2>${L('Descuento de fondo Scout','fd')}${L('Cargo imprevistos a cada Scout','fs')}${L('Cargo imprevistos a cada Scouter','fr')}</div>
+ <div>${PR?(H(S.A[i].fd)?`<div class="c" style="margin-bottom:14px">${kv('Descuento de fondo Scout',f(N(S.A[i].fd)))}</div>`:''):`<div class="c" style="margin-bottom:14px"><h2>Ajustes</h2>${L('Descuento de fondo Scout','fd')}${L('Cargo imprevistos a cada Scout','fs')}${L('Cargo imprevistos a cada Scouter','fr')}</div>`}
  <div class="c"><h2>Gastos</h2><table><tr><th>Concepto</th><th class="r">Importe €</th></tr>${S.A[i].conc.map((_,j)=>`<tr><td>${I(`${b}.conc.${j}.c`)}</td><td>${I(`${b}.conc.${j}.i`,'n')}</td></tr>`).join('')}<tr class="tot"><td>Gasto total</td><td class="r">${K(`a${i}.G`)}</td></tr></table>${AB(`A.${i}.conc`)}</div></div></div>`};
 
-const vCuentas=k=>{const t=k=='sc'?'Scout':'Scouter',ex=S.ev.map((_,j)=>j),vb='style="vertical-align:bottom"';
+const vCuentas=k=>{const CC=PR?calc():null,t=k=='sc'?'Scout':'Scouter',ex=S.ev.map((_,j)=>j).filter(j=>!PR||S[k].some((p,i)=>H(CC[`c${k}.${i}.${j}b`])||H(CC[`c${k}.${i}.${j}m`])||H(S.X[k][i][j]))),vb='style="vertical-align:bottom"';
  return `<h1>Cuentas ${t}</h1><p class="s">Acumulado anterior más lo recaudado en cada evento (barra y mesa) y los extras. Nombre y total quedan fijos al desplazarte.</p><div class="c w" style="padding:0"><table><tr><th rowspan="2" class="f1" ${vb}>${t}</th><th rowspan="2" class="r" ${vb}>Acumulado anterior</th>${ex.map(j=>`<th colspan="3" class="eh bl">${esc(nm(S.ev,j,'Evento'))}</th>`).join('')}<th rowspan="2" class="r f2" ${vb}>Total</th></tr><tr>${ex.map(()=>'<th class="r bl" style="min-width:90px">Barra</th><th class="r" style="min-width:90px">Mesa</th><th class="r">Extra</th>').join('')}</tr>
  ${S[k].map((p,i)=>!H(p.n)&&!H(p.c)?'':`<tr><td class="f1">${esc(p.n||p.c)}</td><td class="r">${K(`c${k}.${i}.a`)}</td>${ex.map(j=>`<td class="r bl">${K(`c${k}.${i}.${j}b`)}</td><td class="r">${K(`c${k}.${i}.${j}m`)}</td><td style="min-width:80px">${I(`X.${k}.${i}.${j}`,'n')}</td>`).join('')}<td class="r f2"><b>${K(`c${k}.${i}.t`)}</b></td></tr>`).join('')}</table></div>`};
 
@@ -184,7 +228,7 @@ const vFondo=()=>`<h1>Dinero en fondo</h1><p class="s">Bote para campamentos: ev
  <div class="c"><h2>Acampadas</h2><table><tr><th>Acampada</th><th class="r">Fondo utilizado</th><th class="r">Imprevistos no usados</th></tr>${S.ac.map((_,i)=>`<tr><td>${esc(nm(S.ac,i,'Acampada'))}</td><td class="r">${f(N(S.A[i].fd))}</td><td>${I('I.'+i,'n')}</td></tr>`).join('')}</table></div>
  <div class="c"><h2>Dinero en fondo</h2><div class="big">${K('fd.tot')}</div>${kv('Ingresos de eventos',K('fd.ing'))}${kv('Usado en acampadas',K('fd.gas'))}${kv('Imprevistos no usados',K('fd.imp'))}</div></div>`;
 
-let NM=0,ED=null,GW=false,RO=false,GATE=typeof CLIENT_ID!=='undefined'&&!CLIENT_ID.startsWith('PEGA');
+let NM=0,ED=null,GW=false,RO=false,PR=false,GATE=typeof CLIENT_ID!=='undefined'&&!CLIENT_ID.startsWith('PEGA');
 const PENCIL='<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>';
 const yrs=r=>{const a=[r.y1,r.y2].map(x=>String(x||'').trim()).filter(Boolean).sort((a,b)=>N(a)-N(b));return a.length?a.map(x=>`<span>${esc(x)}</span>`).join('<i class="ln"></i>'):'<span>—</span>'};
 const yk=r=>{const a=[r.y1,r.y2].map(x=>parseInt(x)).filter(x=>!isNaN(x));return a.length?[Math.max(...a),Math.min(...a)]:[-1,-1]};
@@ -198,6 +242,11 @@ const vRondas=()=>`<div class="row"><div style="flex:1"><h1>Rondas solares</h1><
  ${rmodal()}`;
 const vGate=()=>`<div class="c" style="max-width:520px;margin:50px auto;text-align:center"><h1>Cuentas Grupo Scout</h1><p class="s">Inicia la sincronización con tu cuenta de Google para trabajar con tus datos en cualquier dispositivo.</p><p class="mu" id="gst" style="min-height:1.4em">${esc(window.CLOUD?CLOUD.msg():'')}</p><div class="row" style="justify-content:center;margin:0"><button class="p" data-cl="in">Iniciar sincronización con Google</button><button class="q" data-g="ro">Ver datos sin sincronizar</button></div></div>
  ${GW?`<div class="mo"><div class="md" style="max-width:480px"><h2>Modo solo lectura</h2><p>Si continúas sin sincronizar <b>no podrás editar nada</b>. Solo verás los datos guardados en este navegador, que pueden no ser los más recientes.</p><div class="row" style="margin:14px 0 0"><button class="p" data-g="okro">Entendido, ver datos</button><button class="q" data-g="cancel">Cancelar</button></div></div></div>`:''}`;
+const ph=()=>{const t=S.ui.tab;if(t=='datos')return'';const lab=tabs.find(x=>x[0]==t)[1];let d='';
+ if(t=='evento'){const i=S.ui.e;d=' · '+nm(S.ev,i,'Evento')+(S.ev[i].d?' · '+fd(S.ev[i].d):'')}
+ else if(t=='acampada'||t=='fsc'||t=='fst'){const i=S.ui.a;d=' · '+nm(S.ac,i,'Acampada')+(S.ac[i].d?' · '+fd(S.ac[i].d):'')}
+ return `<div class="ph"><div class="ph1">${esc(rt(RT.rs[RT.cur]))}</div><div class="ph2">${esc(lab+d)}</div></div>`};
+const PW=h=>`<table class="pw"><thead><tr><td><div class="pwsp"></div></td></tr></thead><tbody><tr><td>${h}</td></tr></tbody><tfoot><tr><td><div class="pwsp"></div></td></tr></tfoot></table>`;
 const vAj=()=>`<h1>Ajustes</h1><div class="g">${window.CLOUD?CLOUD.panel():''}<div class="c"><h2>Tema</h2><div class="row" style="margin:0">${['claro','oscuro','loto','intermedio','fiesta','neon','atardecer'].map(t=>`<button class="${document.documentElement.dataset.theme==t?'p':'q'}" data-th="${t}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div></div>
  <div class="c" style="grid-column:1/-1"><h2>Copia de seguridad</h2><p class="s">Tus datos (todas las rondas) se guardan solos en este navegador. Descarga un archivo para guardarlos o pasarlos a otro dispositivo, y cárgalo para recuperarlos.</p>
  <div class="row"><button class="p" id="dl">Descargar copia</button><button class="q" id="ld">Cargar copia</button><input type="file" id="fl" accept=".json,application/json" hidden><span id="msg" class="mu"></span></div></div></div>`;
@@ -205,13 +254,22 @@ const vAj=()=>`<h1>Ajustes</h1><div class="g">${window.CLOUD?CLOUD.panel():''}<d
 function render(){
  const th=RT.th||(matchMedia('(prefers-color-scheme:dark)').matches?'oscuro':'claro');document.documentElement.dataset.theme=th;document.documentElement.classList.toggle('col',['fiesta','neon','atardecer'].includes(th));
  const r=RT.cur!=null?RT.rs[RT.cur]:null;
+ document.documentElement.classList.toggle('np',!(!GATE&&!RT.aj&&r&&S.ui.tab!='datos'));if(r)document.documentElement.dataset.tab=S.ui.tab;
  document.getElementById('top').innerHTML=`<b>Cuentas Grupo Scout</b>${RO&&!GATE?'<span class="mu">Solo lectura</span>':''}<span class="sp"></span>${GATE?'':(window.CLOUD?CLOUD.ui():'')+(r?`<button class="q" data-go="r" title="Volver a las rondas">${esc(rt(r))}</button>`:'')+(RT.aj?'<button class="p" data-go="a">✕ Cerrar ajustes</button>':'<button class="q" data-go="a">⚙ Ajustes</button>')}`;
- document.getElementById('nav').innerHTML=r&&!RT.aj&&!GATE?tabs.map(([k,l])=>`<button data-t="${k}" class="${k==S.ui.tab?'on':''}">${l}</button>`).join(''):'';
- let v;if(GATE)v=vGate();else if(RT.aj)v=vAj();else if(!r)v=vRondas();else{v=dl()+({datos:vDatos,evento:vEvento,acampada:vAcampada,csc:()=>vCuentas('sc'),cst:()=>vCuentas('st'),fsc:()=>vFondoP('sc'),fst:()=>vFondoP('st'),fondo:vFondo})[S.ui.tab]()}
+ document.getElementById('nav').innerHTML=r&&!RT.aj&&!GATE?tabs.map(([k,l])=>`<button data-t="${k}" class="${k==S.ui.tab?'on':''}">${l}</button>`).join('')+(S.ui.tab!='datos'?'<button class="q pbtn" data-print="1" style="margin-left:auto" data-h="Imprime esta pestaña en horizontal.">🖨 Imprimir</button>':''):'';
+ let v;if(GATE)v=vGate();else if(RT.aj)v=vAj();else if(!r)v=vRondas();else{v=ph()+dl()+({datos:vDatos,evento:vEvento,acampada:vAcampada,csc:()=>vCuentas('sc'),cst:()=>vCuentas('st'),fsc:()=>vFondoP('sc'),fst:()=>vFondoP('st'),fondo:vFondo})[S.ui.tab]();if(S.ui.tab!='datos')v=PW(v)}
  document.getElementById('app').innerHTML=v;
  if(RO&&!GATE){document.querySelectorAll('#app [data-p]').forEach(e=>e.disabled=true);document.querySelectorAll('#app [data-add],#app [data-nm],#app [data-edit],#ld').forEach(e=>e.style.display='none')}
  paint();
 }
+const trimPrint=()=>{const nul=x=>!x||/^-?0,00 €$/.test(x),vacia=r=>[...r.querySelectorAll('input')].every(i=>!i.value.trim())&&[...r.querySelectorAll('[data-k]')].every(k=>nul(k.textContent.trim())),hide=el=>{el.style.display='none';el.dataset.hid=1},hid=el=>!!el.closest('[data-hid]');
+ document.querySelectorAll('#app table').forEach(t=>{if(t.classList.contains('pw'))return;
+  const rows=[...t.querySelectorAll('tr')].filter(r=>r.querySelector('td')),body=rows.filter(r=>!r.classList.contains('tot')),tot=rows.filter(r=>r.classList.contains('tot'));
+  body.forEach(r=>{if(vacia(r))hide(r)});
+  if(body.length&&body.every(hid)){tot.forEach(hide);hide(t.closest('.c')||t)}});
+ document.querySelectorAll('#app .kv').forEach(k=>{if(k.querySelector('input')&&vacia(k)&&!k.querySelector('[data-k]'))hide(k)});
+ [...document.querySelectorAll('#app .c')].reverse().forEach(c=>{const it=[...c.querySelectorAll('.kv,table')].filter(e=>!e.classList.contains('pw'));if(it.length&&it.every(hid))hide(c)})};
+addEventListener('beforeprint',()=>{if(!PR){PR=true;render()}trimPrint()});addEventListener('afterprint',()=>{PR=false;render()});
 const tip=document.getElementById('tip');
 document.addEventListener('focusin',e=>{const h=hintFor(e.target);if(!h){tip.style.display='none';return}tip.textContent=h;tip.style.display='block';const r=e.target.getBoundingClientRect(),w=tip.offsetHeight;tip.style.left=Math.max(8,Math.min(r.left,innerWidth-270))+'px';tip.style.top=(r.top>w+50?r.top-w-8:r.bottom+8)+'px'});
 document.addEventListener('focusout',()=>tip.style.display='none');
@@ -224,7 +282,8 @@ const ADD={sc:()=>{S.sc.push({c:'',n:'',a:''});S.X.sc.push(R_(S.ev.length,()=>''
 const open=i=>{RT.cur=i;S=RT.rs[i].d;RT.aj=0;save();render();scrollTo(0,0)};
 document.addEventListener('click',e=>{const rc=e.target.closest('.rc');if(rc&&!e.target.closest('button')){open(+rc.dataset.open);return}const t=e.target.closest('button');if(!t)return;const D=t.dataset;
  if(RO&&(D.add||D.delr||D.edit!=null||D.nm=='1'||t.id=='mk'||t.id=='sv'||t.id=='ld'||D.fill))return;
- if(D.g){if(D.g=='ro')GW=true;else if(D.g=='cancel')GW=false;else{GW=false;GATE=false;RO=true;window.CLOUD&&CLOUD.ro&&CLOUD.ro()}render()}
+ if(D.print){window.print()}
+ else if(D.g){if(D.g=='ro')GW=true;else if(D.g=='cancel')GW=false;else{GW=false;GATE=false;RO=true;window.CLOUD&&CLOUD.ro&&CLOUD.ro()}render()}
  else if(D.edit!=null){ED=D.edit;render()}
  else if(t.id=='sv'){const r=RT.rs.find(x=>x.id==ED);if(r){r.n=rn.value.trim();r.y1=ry1.value.trim();r.y2=ry2.value.trim();r.u=Date.now();window.CLOUD&&CLOUD.push&&CLOUD.push()}ED=null;persist();render()}
  else if(D.delr){if(t.dataset.ok){const i=RT.rs.findIndex(x=>x.id==D.delr);window.CLOUD&&CLOUD.del(D.delr);if(i>=0)RT.rs.splice(i,1);if(RT.cur!=null&&!RT.rs[RT.cur]){RT.cur=null;S=null}ED=null;persist();render()}else{t.dataset.ok=1;t.classList.add('on');t.textContent='Confirma la eliminación de la ronda'}}
